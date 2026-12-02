@@ -1,4 +1,4 @@
-<title>하브루타 독서 300</title>
+<title>하브루타 독서 300 교사용</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -22,6 +22,8 @@
   --tA:#E5836C; --tB:#E0B04F; --tC:#6CBF88; --tD:#D57EA4; --tE:#859CE0; --tF:#58BFC7; --tG:#BDAA63; --tH:#A98DDC;
   color-scheme:dark; }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+.ed-kid body{font-size:16.5px} .ed-kid .q{font-size:15.5px} .ed-kid textarea{font-size:16px}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 .wrap{max-width:1180px;margin:0 auto}
@@ -198,18 +200,26 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .two{grid-template-columns:1fr}
 }
 @media (max-width:480px){ .steps4,.lvls{grid-template-columns:1fr} .brand h1{font-size:25px} }
+.lad-themes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lad-themes button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:14px}
+.lad-themes button[aria-pressed="true"]{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--paper));font-weight:700}
+.lad-stage{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:10px;padding:12px 16px;margin:12px 0}
+.lad-stage h3{font-size:17px;color:var(--lc)}
+.lad-stage ol{margin:8px 0;padding-left:22px}.lad-stage li{margin:6px 0}
+.lad-stage .books{margin-top:8px}
+.std{display:inline-block;font-size:11px;padding:0 6px;margin-left:6px;border:1px solid var(--line);border-radius:4px;color:var(--muted);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <span class="eyebrow">하브루타 독서 300 · 전북 ‘온책’ 독서 300 실천 도구</span>
+      <span class="eyebrow" id="eyebrow">하브루타 독서 300</span>
       <h1>독서 <b>300</b> 프로젝트</h1>
-      <p>초 150 · 중 100 · 고 50권 · 질문하는 하브루타 독서 · 읽기 → 토론 → 논술 → 구술</p>
+      <p id="subline">초 150 · 중 100 · 고 50권 · 질문하는 하브루타 독서 · 읽기 → 토론 → 논술 → 구술</p>
     </div>
     <div class="who">
-      <span class="seg" role="group" aria-label="사용자">
+      <span class="seg" role="group" aria-label="사용자" hidden>
         <button id="mode-st" aria-pressed="true">학생</button>
         <button id="mode-tc" aria-pressed="false">교사</button>
       </span>
@@ -223,6 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="map" aria-selected="true">대주제 지도</button>
     <button role="tab" data-tab="books" aria-selected="false">도서 300</button>
+    <button role="tab" data-tab="ladder" aria-selected="false">질문 사다리</button>
     <button role="tab" data-tab="act" aria-selected="false">나의 활동</button>
     <button role="tab" data-tab="data" aria-selected="false">저장·내보내기</button>
     <button role="tab" data-tab="guide" aria-selected="false">운영 안내</button>
@@ -577,6 +588,21 @@ const STAGES = [
 const GRADE_NAMES = ["","초1","초2","초3","초4","초5","초6","중1","중2","중3","고1","고2","고3"];
 function stageOfGrade(g){ return STAGES.find(s=>s.grades.includes(+g)) || STAGES[0]; }
 
+/* ───────────── 판(교사용·학생용 초/중/고) ───────────── */
+const EDITION = "teacher";
+const ED = ({
+  teacher:{label:"교사용", stages:["e1","e2","e3","m","h"], grades:[1,2,3,4,5,6,7,8,9,10,11,12], key:"dokseo300.v1", defGrade:8,
+    tabs:{map:"대주제 지도", books:"도서 300", ladder:"질문 사다리",  act:"학생 활동 검토", data:"학급 관리", guide:"운영 안내"}},
+  e:{label:"초등학생용", stages:["e1","e2","e3"], grades:[1,2,3,4,5,6], key:"dokseo300.e.v1", defGrade:3, kid:true, school:"초등학교",
+    tabs:{map:"주제 지도", books:"책 목록", ladder:"질문 사다리",  act:"나의 독서 활동", data:"저장하기", guide:"사용 방법"}},
+  m:{label:"중학생용", stages:["m"], grades:[7,8,9], key:"dokseo300.m.v1", defGrade:8, school:"중학교",
+    tabs:{map:"대주제 지도", books:"추천 도서", ladder:"질문 사다리", act:"나의 활동", data:"저장·제출", guide:"사용 방법"}},
+  h:{label:"고등학생용", stages:["h"], grades:[10,11,12], key:"dokseo300.h.v1", defGrade:11, school:"고등학교",
+    tabs:{map:"대주제 지도", books:"추천 도서", ladder:"질문 사다리", act:"나의 활동", data:"저장·제출", guide:"사용 방법"}}
+})[EDITION] ;
+const TEACHER = EDITION==="teacher";
+const VSTAGES = STAGES.filter(s=>ED.stages.includes(s.id));
+
 /* 대주제 8개 × 5단계 질문 : [읽기 핵심질문, 토론 논제, 논술(쓰기) 과제, 구술 질문, 꼬리 질문] */
 const THEMES = [
  {id:"A", subj:"국어 · 영어", name:"나다움과 성장", big:"나는 누구이며, 어떻게 살아갈 것인가?", kw:"정체성 · 자존감 · 삶의 의미 · 행복",
@@ -663,7 +689,7 @@ const SUBJECTS = ["국어","영어","수학","(공통)사회","(공통)과학","
 const readInfo = (st,id) => { const v=st.read[id]; if(!v) return null; if(typeof v==="string"){ const b=bookOf(id); const g = b? ({e1:2,e2:4,e3:6,m:8,h:11}[b.lv]||st.grade) : st.grade; return {d:v,g}; } return v; };
 
 /* ───────────── 상태 저장 ───────────── */
-const KEY="dokseo300.v1";
+const KEY=ED.key;
 function blankStudent(){ return {id:"s"+Date.now().toString(36), name:"", num:"", school:"", grade:7, read:{}, cards:[], custom:[], log:[]}; }
 function normStudent(st){
   st.read=st.read||{}; st.cards=st.cards||[]; st.custom=st.custom||[]; st.log=st.log||[];
@@ -673,9 +699,11 @@ function normStudent(st){
 let S = load();
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); if(d&&d.students){ Object.values(d.students).forEach(normStudent); return d; } } }catch(e){}
-  const st=blankStudent(); st.name="예시 학생"; st.grade=8;
-  return {mode:"student", cur:st.id, tab:"map", sel:{theme:"A", stage:"m"}, students:{[st.id]:st}, curCard:null};
+  const st=blankStudent(); st.name=TEACHER?"예시 학생":""; st.grade=ED.defGrade;
+  return {mode:TEACHER?"teacher":"student", cur:st.id, tab:"map", sel:{theme:"A", stage:stageOfGrade(ED.defGrade).id}, students:{[st.id]:st}, curCard:null};
 }
+S.mode = TEACHER ? "teacher" : "student";
+if(!ED.stages.includes(S.sel.stage)) S.sel.stage = VSTAGES[0].id;
 let saveT=null;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} },250); }
 const me = ()=> S.students[S.cur];
@@ -736,7 +764,7 @@ function renderShelf(){
   $("#shelf").innerHTML = `
     <div class="big num">${n}<small> / 300권</small></div>
     <div class="spines" aria-hidden="true">${spines.slice(0,300).join("")}</div>
-    <div class="goals">${LEVELS_GOAL.map(l=>{ const v=byLevel[l.k]; const yrsLeft = l===lvNow ? (l.grades[l.grades.length-1]-st.grade+1) : 0;
+    <div class="goals" style="${TEACHER?"":"grid-template-columns:1fr"}">${LEVELS_GOAL.filter(l=>TEACHER||l.grades.some(g=>ED.grades.includes(g))).map(l=>{ const v=byLevel[l.k]; const yrsLeft = l===lvNow ? (l.grades[l.grades.length-1]-st.grade+1) : 0;
       return `<div class="goal ${l===lvNow?"cur":""}"><span class="muted">${l.name} 목표</span> <b class="n num">${v}</b><span class="muted"> / ${l.goal}권 · ${l.pace}</span>
       <div class="bar"><i style="width:${Math.min(100,Math.round(v/l.goal*100))}%"></i></div>
       ${l===lvNow?`<span class="small">남은 ${Math.max(0,l.goal-v)}권 · 한 해 약 <b class="num">${Math.ceil(Math.max(0,l.goal-v)/Math.max(1,yrsLeft))}</b>권</span>`:""}</div>`;}).join("")}</div>
@@ -751,10 +779,10 @@ function renderShelf(){
 
 /* ───────────── 탭 1: 대주제 지도 ───────────── */
 function renderMap(){
-  const st=me(); const cur=stageOfGrade(st.grade).id; const {theme,stage}=S.sel;
+  const st=me(); const cur=stageOfGrade(st.grade).id; if(!ED.stages.includes(S.sel.stage)) S.sel.stage=VSTAGES[0].id; const {theme,stage}=S.sel;
   const rows = THEMES.map(t=>`<tr>
     <th class="theme" style="${tc(t.id)}" scope="row"><h3>${t.name}</h3><p>${t.big}</p><p class="subj">교과 영역: ${t.subj}</p></th>
-    ${STAGES.map(s=>{
+    ${VSTAGES.map(s=>{
       const bs=booksFor(t.id,s.id); const r=bs.filter(b=>st.read[b.id]).length;
       const pct = bs.length? Math.round(r/bs.length*100):0;
       return `<td><button class="cell ${t.id===theme&&s.id===stage?"sel":""} ${s.id===cur?"cur":""}" style="${tc(t.id)}" data-cell="${t.id}|${s.id}">
@@ -764,9 +792,9 @@ function renderMap(){
   const t=themeOf(theme), s=stageOf(stage), q=t.q[s.id], L=s.labels;
   const bs=booksFor(t.id,s.id);
   $("#view").innerHTML = `
-    <p class="muted small">대주제 하나를 12년 동안 다섯 단계로 깊게 읽습니다. 칸을 누르면 그 단계의 질문과 도서가 아래에 열립니다. 테두리가 진한 열이 지금 학년의 단계입니다.</p>
-    <div class="map-scroll"><table class="map">
-      <thead><tr><th>대주제 · 12년 대질문</th>${STAGES.map(x=>`<th class="${x.id===cur?"cur":""}">${x.name}</th>`).join("")}</tr></thead>
+    <p class="muted small">${TEACHER?"대주제 하나를 12년 동안 다섯 단계로 깊게 읽습니다. 칸을 누르면 그 단계의 질문과 도서가 아래에 열립니다. 테두리가 진한 열이 지금 학년의 단계입니다.":ED.kid?"8개 주제 가운데 하나를 골라 칸을 눌러 보세요. 아래에 생각할 질문과 읽을 책이 나와요. 진한 테두리 칸이 지금 내 학년이에요.":"8개 대주제 가운데 하나를 골라 칸을 누르면 이번 단계의 질문과 추천 도서가 아래에 열립니다. 같은 대주제를 초등학교부터 고등학교까지 점점 깊게 탐구합니다."}</p>
+    <div class="map-scroll"><table class="map" style="${VSTAGES.length<3?"min-width:0":""}">
+      <thead><tr><th>대주제 · 12년 대질문</th>${VSTAGES.map(x=>`<th class="${x.id===cur?"cur":""}">${x.name}</th>`).join("")}</tr></thead>
       <tbody>${rows}</tbody></table></div>
     <section class="detail" style="${tc(t.id)}">
       <header>
@@ -804,11 +832,11 @@ function renderBooks(){
   $("#view").innerHTML = `
     <div class="toolbar">
       <input type="search" id="f-q" placeholder="도서명·저자·주제어 검색" value="${esc(F.q)}">
-      <select id="f-lv"><option value="">전체 학교급</option>${STAGES.map(s=>`<option value="${s.id}" ${F.lv===s.id?"selected":""}>${s.name}</option>`).join("")}</select>
+      <select id="f-lv" ${VSTAGES.length<2?"hidden":""}><option value="">전체 학년군</option>${VSTAGES.map(s=>`<option value="${s.id}" ${F.lv===s.id?"selected":""}>${s.name}</option>`).join("")}</select>
       <select id="f-th"><option value="">전체 대주제</option>${THEMES.map(t=>`<option value="${t.id}" ${F.th===t.id?"selected":""}>${t.name}</option>`).join("")}</select>
       <select id="f-only"><option value="">읽음·안 읽음</option><option value="read" ${F.only==="read"?"selected":""}>읽은 책</option><option value="unread" ${F.only==="unread"?"selected":""}>안 읽은 책</option></select>
     </div>
-    <details class="ai" style="margin:0 0 12px"><summary><b>추천 목록 밖의 책 추가</b> <span class="small muted">(초등 150권 목표는 추천 100선 외 자유 도서로 채웁니다)</span></summary>
+    <details class="ai" style="margin:0 0 12px"><summary><b>추천 목록 밖의 책 추가</b> <span class="small muted">${TEACHER?"(초등 150권 목표는 추천 100선 외 자유 도서로 채웁니다)":ED.kid?"(추천 목록에 없는 책도 읽었으면 여기에 적어요)":"(추천 목록 밖에서 읽은 책도 300권에 포함됩니다)"}</span></summary>
       <div class="row">
         <input class="tx" id="cb-title" placeholder="도서명" style="flex:2 1 200px;width:auto">
         <input class="tx" id="cb-author" placeholder="저자" style="flex:1 1 120px;width:auto">
@@ -820,10 +848,10 @@ function renderBooks(){
 }
 function fillBooks(){
   const st=me(); const q=F.q.trim();
-  const list=allBooks().filter(b=>(!F.lv||b.lv===F.lv)&&(!F.th||b.themes.includes(F.th))
+  const list=allBooks().filter(b=>(b.custom||ED.stages.includes(b.lv))&&(!F.lv||b.lv===F.lv)&&(!F.th||b.themes.includes(F.th))
     &&(!F.only||(F.only==="read")===!!st.read[b.id])
     &&(!q||(b.title+b.author+b.kw+b.field).includes(q)));
-  $("#f-count").textContent = `${list.length}권 표시 · 전북특별자치도교육청 초·중·고 추천도서 각 100선(300권) + 고등 수학교과 연계 20권(보충) + 내가 추가한 자유 도서 ${st.custom.length}권`;
+  $("#f-count").textContent = `${list.length}권 표시 · ${TEACHER?"전북특별자치도교육청 초·중·고 추천도서 각 100선(300권) + 고등 수학교과 연계 20권(보충)":"전북특별자치도교육청 "+({e:"초등학생",m:"중학생",h:"고등학생"})[EDITION]+" 추천 도서 100선"+(EDITION==="h"?" + 수학교과 연계 20권(보충)":"")} + 내가 추가한 자유 도서 ${st.custom.length}권`;
   $("#book-list").innerHTML = list.map(bookCard).join("") || `<div class="empty">조건에 맞는 책이 없습니다.</div>`;
 }
 
@@ -842,10 +870,10 @@ function stepOf(c){
 function renderAct(){
   const st=me();
   if(!st.cards.length){
-    $("#view").innerHTML = `<div class="empty"><h2 style="font-size:20px">아직 활동 카드가 없습니다</h2><p>‘대주제 지도’에서 칸을 고르고 <b>이 질문으로 활동 시작</b>을 누르거나, 아래에서 바로 만드세요.</p>
+    $("#view").innerHTML = `<div class="empty"><h2 style="font-size:20px">아직 활동 카드가 없습니다</h2><p>${TEACHER?"‘학급 관리’에서 학생이 제출한 활동 파일을 불러오거나, 아래에서 예시 카드를 만드세요.":`‘${ED.tabs.map}’에서 칸을 고르고 <b>이 질문으로 활동 시작</b>을 누르거나, 아래에서 바로 만드세요.`}</p>
       <div class="row" style="justify-content:center">
         <select id="nc-th" class="tx" style="width:auto">${THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join("")}</select>
-        <select id="nc-st" class="tx" style="width:auto">${STAGES.map(s=>`<option value="${s.id}" ${s.id===stageOfGrade(st.grade).id?"selected":""}>${s.name}</option>`).join("")}</select>
+        <select id="nc-st" class="tx" style="width:auto" ${VSTAGES.length<2?"hidden":""}>${VSTAGES.map(s=>`<option value="${s.id}" ${s.id===stageOfGrade(st.grade).id?"selected":""}>${s.name}</option>`).join("")}</select>
         <button class="btn pri" id="nc-go">활동 카드 만들기</button></div></div>`;
     return;
   }
@@ -1156,11 +1184,11 @@ function openPaste(kind, prompt, noAI){
 }
 function editStudent(isNew){
   const st = isNew? blankStudent() : me();
-  openDialog(isNew?"학생 추가":"학생 정보",
+  openDialog(isNew?"학생 추가":TEACHER?"학생 정보":"내 정보",
     `<div class="two"><div><label class="f" for="st-name">이름</label><input class="tx" id="st-name" value="${esc(st.name)}"></div>
      <div><label class="f" for="st-num">학번(선택)</label><input class="tx" id="st-num" value="${esc(st.num)}"></div>
      <div><label class="f" for="st-school">학교(선택)</label><input class="tx" id="st-school" value="${esc(st.school)}"></div>
-     <div><label class="f" for="st-grade">학년</label><select class="tx" id="st-grade">${GRADE_NAMES.slice(1).map((g,i)=>`<option value="${i+1}" ${st.grade===i+1?"selected":""}>${g}</option>`).join("")}</select></div></div>
+     <div><label class="f" for="st-grade">학년</label><select class="tx" id="st-grade">${ED.grades.map(g=>`<option value="${g}" ${st.grade===g?"selected":""}>${GRADE_NAMES[g]}</option>`).join("")}</select></div></div>
      <p class="small muted">이름은 이 기기 안에만 저장됩니다. 특기사항 문구에는 이름을 넣지 않습니다.</p>`,
     `<button type="button" class="btn pri" id="st-ok">저장</button>`);
   $("#st-ok").onclick=()=>{ st.name=$("#st-name").value.trim(); st.num=$("#st-num").value.trim(); st.school=$("#st-school").value.trim(); st.grade=+$("#st-grade").value;
@@ -1261,7 +1289,53 @@ function recordsCSV(){
 }
 
 /* ───────────── 탭 5: 운영 안내 ───────────── */
+function renderStudentGuide(){
+  const kid = !!ED.kid, lv = LEVELS_GOAL.find(l=>l.grades.some(g=>ED.grades.includes(g)));
+  const T = ED.tabs;
+  const qEx = {
+    e:[["사실 질문","주인공은 왜 집을 나갔을까?"],["상상 질문","내가 주인공이라면 어떻게 했을까?"],["적용 질문","우리 반에도 이런 일이 있을까?"],["종합 질문","이 책이 말하고 싶은 것은 무엇일까?"]],
+    m:[["사실 질문","인물의 선택을 바꾼 사건은 무엇인가?"],["상상 질문","다른 선택을 했다면 결말은 어떻게 달라졌을까?"],["적용 질문","우리 사회에서 비슷한 갈등은 무엇인가?"],["종합 질문","작가는 이 상징으로 무엇을 말하려 했을까?"]],
+    h:[["사실 질문","저자의 핵심 주장과 근거는 무엇인가?"],["상상 질문","전제가 달라진다면 결론은 유지되는가?"],["적용 질문","이 관점으로 오늘의 사회 문제를 설명할 수 있는가?"],["종합 질문","나의 진로·가치관과 이 주장은 어떻게 만나는가?"]]
+  }[EDITION];
+  const steps = kid ? [
+    ["내 정보 쓰기","위쪽 ‘내 정보’에서 이름과 학년을 고르세요."],
+    ["주제 고르기",`‘${T.map}’에서 마음에 드는 칸을 누르고 <b>이 질문으로 활동 시작</b>을 눌러요.`],
+    ["책 읽고 기록하기","책을 읽은 날에는 ‘오늘 읽은 시간 기록’을 눌러요. ① 읽기 칸에 줄거리와 내 생각을 써요."],
+    ["질문 만들기","짝에게 물어볼 질문을 만들어요. 친구와 서로 묻고 답해요."],
+    ["이야기 나누기·생각 쓰기·발표하기","② ③ ④ 칸을 차례로 채워요."],
+    ["AI 도움말 받기","<b>1차 AI 평가 받기</b>를 누르면 잘한 점과 고칠 점을 알려 줘요. 고쳐 쓴 뒤 <b>2차 AI 평가</b>를 받아요."],
+    ["선생님께 내기",`‘${T.data}’에서 활동 파일을 내보내 선생님께 내요.`]
+  ] : [
+    ["내 정보 입력","‘내 정보’에서 이름·학년(학번 선택)을 입력합니다."],
+    ["대주제·도서 선택",`‘${T.map}’에서 칸을 골라 질문과 추천 도서를 확인하고 <b>이 질문으로 활동 시작</b>을 누릅니다. 연계 교과도 지정합니다.`],
+    ["독서와 독서일지","‘오늘 읽은 시간 기록’으로 매일 독서를 남기고, ① 읽기(요약·인상 깊은 문장·하브루타 질문·생각과 근거)를 씁니다."],
+    ["토론","② 입장, 근거 2개, 예상 반론과 재반박, 듣고 달라진 생각을 정리합니다."],
+    ["논술",`③ 권장 분량(${VSTAGES.map(x=>x.lenTxt).join(", ")})에 맞춰 서론-본론-반론 검토-결론으로 씁니다.`],
+    ["구술","④ 구술 질문에 답하는 원고를 쓰고, 꼬리 질문에 대비합니다."],
+    ["피드백과 고쳐 쓰기","1차 AI 피드백의 수정 과제를 반영해 직접 고친 뒤 2차 AI 평가로 성장을 확인합니다."],
+    ["제출",`‘${T.data}’에서 활동 파일(.json)을 내보내 선생님께 제출합니다. 선생님 피드백이 담긴 파일을 받으면 불러오기로 확인합니다.`]
+  ];
+  $("#view").innerHTML = `<div class="guide">
+  <h2>${kid?"하브루타 독서 300은요":"하브루타 독서 300이란"}</h2>
+  <p>${kid?"전라북도 학생들이 초등학교부터 고등학교까지 12년 동안 책 300권을 읽는 프로젝트예요. 그냥 많이 읽는 것이 아니라, 책을 읽고 <b>질문하고, 친구와 이야기하고, 내 생각을 쓰고, 말하면서</b> 생각을 키워요.":"전북교육청 ‘독서 300 프로젝트’(12년 300권)를 실천하는 프로그램입니다. 같은 대주제를 학교급마다 더 깊게 탐구하며, 한 권을 <b>읽기 → 토론 → 논술 → 구술</b>로 이어 갑니다."}</p>
+  <p><b>${lv.name} 목표: ${lv.goal}권</b> (${lv.pace}). ${kid?"추천 책 100권 말고도 읽은 책은 ‘책 목록’에서 더할 수 있어요.":"추천 도서 밖에서 읽은 책도 자유 도서로 더해 300권에 포함합니다."}</p>
+
+  <h2>${kid?"이렇게 해요":"사용 순서"}</h2>
+  <ol>${steps.map(([h,d])=>`<li><b>${h}</b>: ${d}</li>`).join("")}</ol>
+
+  <h2>하브루타 질문 만들기</h2>
+  <p>${kid?"짝과 서로 묻고 답하는 공부를 ‘하브루타’라고 해요. 네 가지 질문을 만들어 보세요.":"하브루타는 짝과 질문하고 대답하며 생각을 넓히는 방법입니다. 질문은 네 단계로 깊어집니다."}</p>
+  <div class="tblwrap"><table><tr><th>질문 종류</th><th>예시</th></tr>${qEx.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></div>
+
+  <h2>${kid?"AI 도움말 약속":"AI 피드백 사용 약속"}</h2>
+  <ul>${(kid?["AI는 내 글을 읽고 힌트를 주는 도우미예요. 점수가 아니에요.","고쳐 쓰는 것은 내가 해요. AI에게 글을 대신 써 달라고 하지 않아요.","이름이나 학교 이름은 AI에게 보내지 않아요.","AI 버튼이 안 되면 선생님께 말씀드려요."]:["AI 평가는 참고 자료이며, 최종 평가는 선생님이 수업 관찰과 함께 합니다.","AI의 수정 과제를 보고 고쳐 쓰는 것은 학생 자신의 몫입니다. 대신 써 달라고 하지 않습니다.","AI 요청에는 이름·학교명이 들어가지 않습니다. 책에 없는 내용을 AI가 말하면 책에서 다시 확인합니다.","AI를 바로 쓸 수 없으면 ‘AI 요청문 복사’로 선생님 안내에 따라 진행합니다."]).map(x=>`<li>${x}</li>`).join("")}</ul>
+
+  <h2>${kid?"저장할 때 주의해요":"저장과 제출"}</h2>
+  <p>${kid?"내 기록은 지금 쓰는 컴퓨터(태블릿)에만 저장돼요. 다른 기기에서 이어 쓰거나 선생님께 낼 때는 꼭 ‘활동 파일 내보내기’를 해요.":"기록은 지금 사용하는 기기의 브라우저에만 저장됩니다. 기기를 바꾸거나 제출할 때는 활동 파일을 내보내고, 다른 기기에서는 불러오기로 이어 씁니다. 독서로 입력용 목록과 나의 글 모음집도 만들 수 있습니다."}</p>
+  </div>`;
+}
 function renderGuide(){
+  if(!TEACHER){ renderStudentGuide(); return; }
   $("#view").innerHTML = `<div class="guide">
   <h2>독서 300 프로젝트란</h2>
   <p>전북특별자치도교육청 10대 핵심과제의 하나로, 초·중·고 12년 동안 성장 단계에 맞추어 300권을 완독하는 장기 독서 프로젝트입니다.<sup><a href="#fn1">[1]</a></sup> 이 프로그램은 교육청의 <b>초등·중학생·고등학생 추천 도서 각 100선</b>(300권)을 8개 대주제로 다시 묶어, 같은 질문을 학교급에 따라 점점 깊게 탐구하도록 설계했습니다.<sup><a href="#fn3">[3]</a></sup></p>
@@ -1365,11 +1439,90 @@ function renderGuide(){
   </div>`;
 }
 
+/* ───────────── 탭: 주제별 단계별 질문 사다리 (초→중→고) ───────────── */
+/* 질문: [질문, CCSS 기준 코드]. 순서: ①사실 ②구조·관점 ③의미 ④적용. 도서: 2025 전북 100선 */
+const LADDER = [
+ {id:"t1",app:"D",name:"차별과 편견 · 다양성",lead:"나와 다른 사람을 어떻게 보고, 어떤 말과 제도로 대하는가?",
+  B:{E:["오랑우탄 인간의 최후","롱과 퐁은 지구인이 될까요?","담을 넘은 아이","몬스터 차일드","4x4의 세계"],M:["나쁜 소년은 없다","왜요, 그 말이 어때서요?","장애인이랑 친구가 될 수 있을까","내 이름은 욤비"],H:["선량한 차별주의자","우리 안의 인종주의"]},
+  Q:{E:[["이야기 속에서 누가 어떤 말이나 행동으로 차별을 겪었는지 찾아 써 봅시다. 책의 어느 장면인가요?","RL.5.1"],["차별하는 인물과 차별받는 인물은 같은 일을 각각 어떻게 느끼고 생각하나요?","RL.5.6"],["이 이야기가 전하려는 생각(주제)은 무엇인가요? 책 속 장면으로 까닭을 말해 봅시다.","RL.5.2"],["같은 주제의 다른 책과 차별이 해결되는 방식을 비교해 봅시다.","RL.5.9"]],
+   M:[["필자는 어떤 말이나 사례를 ‘차별’·‘편견’의 예로 드나요? 근거 두 가지를 정확히 인용해 봅시다.","RL.8.1"],["필자는 독자가 어떤 입장에 서도록 이끄나요? 표현과 사례 선택에서 관점을 찾아 봅시다.","RI.8.6"],["글의 중심 생각은 어떻게 전개되고, 사례는 이를 어떻게 뒷받침하나요?","RI.8.2"],["내가 무심코 쓰던 말 중 다시 생각하게 된 것은? 책의 근거와 함께 토론해 봅시다.","SL.8.1"]],
+   H:[["‘선량한’ 사람도 차별에 가담할 수 있다는 주장을 가장 강하게 뒷받침하는 사례 두 가지를 제시해 봅시다.","RI.9-10.1"],["저자는 사례를 어떤 순서로 배열해 주장을 세우나요? 그 구조의 설득 효과를 분석해 봅시다.","RI.9-10.5"],["저자의 관점과 수사적 전략(어조·용어)을 평가하고, 반론을 얼마나 다루는지 따져 봅시다.","RI.9-10.6"],["책의 개념을 우리 학교·지역 사례에 적용한 짧은 논증문을 써 봅시다.","W.CCR.9"]]},
+  D:[["근거 인용","정확하게 찾기","가장 강한 근거 고르기","가장 설득력 있는 근거 평가"],["관점","인물의 입장 구분","필자의 관점 파악","전략과 한계 평가"],["연결","같은 주제 책 비교","내 말·경험과 연결","지역 사례에 적용한 논증"]]},
+ {id:"t2",app:"D",name:"공정과 정의",lead:"무엇이 ‘공정’한지, 정의로운 선택은 누구의 관점에서 정해지는가?",
+  B:{E:["공정: 내가 케이크를 나눈다면","천둥아, 내 외침을 들어라"],M:["푸른 사자 와니니","태일이","10대를 위한 정치를 바꾼 결정적 질문"],H:["공정 이후의 세계","기회의 심리학"]},
+  Q:{E:[["케이크를 나눌 때 책 속 인물들은 어떤 방법을 제안하나요? 제안마다 누가 얼마를 받는지 정리해 봅시다.","RL.5.1"],["인물마다 ‘공평하다’고 생각하는 기준이 왜 다른지 장면을 근거로 설명해 봅시다.","RL.5.6"],["이 책이 말하는 공정이란 무엇인가요? 내 말로 한 문장으로 정리해 봅시다.","RL.5.2"],["학급에서 역할이나 간식을 나눌 때 책의 기준으로 우리 반 규칙을 만들어 봅시다.","SL.CCR.1"]],
+   M:[["주인공(필자)이 불공정하다고 느낀 상황은 어디인가요? 해당 대목을 정확히 인용해 봅시다.","RL.8.1"],["정의를 둘러싸고 대립하는 두 입장은 각각 무엇이며, 어떤 인물·사례로 드러나나요?","RL.8.6"],["이야기 속 정의가 시간이 지나며 어떻게 달라지는지 중심 생각의 전개로 설명해 봅시다.","RL.8.2"],["모둠에서 불공정한 일이 생기면 어떻게 하겠는지, 책의 사례를 근거로 토론해 봅시다.","SL.8.1"]],
+   H:[["‘공정’의 개념이 어떻게 정의되고 변하는지 저자의 핵심 근거를 정확히 인용해 정리해 봅시다.","RI.9-10.1"],["능력주의나 기회의 평등을 논하는 대목의 논증 구조(주장—근거—전제)를 분석해 봅시다.","RI.9-10.5"],["전제가 불충분하거나 오류가 있는 대목을 평가하고 대안을 제시해 봅시다.","RI.9-10.8"],["입시·채용 제도 하나를 골라 책의 개념으로 공정성을 판단하는 글을 써 봅시다.","W.CCR.9"]]},
+  D:[["근거 인용","장면 확인","대목 정확 인용","가장 강한 근거 선택"],["논증","기준의 차이 설명","대립하는 두 입장 정리","전제·오류 평가"],["적용","학급 규칙 만들기","모둠 사례 토론","제도에 대한 논증문"]]},
+ {id:"t3",app:"E",name:"인권 · 역사 · 민주주의",lead:"과거의 사건과 사람을 통해 오늘의 시민을 묻는다.",
+  B:{E:["천둥아, 내 외침을 들어라","함께 사는 세상 소중한 인권","오월의 달리기"],M:["태일이","몽실 언니","꼬리에 꼬리를 무는 한국 현대사","언젠가 우리가 같은 별을 바라본다면"],H:["전태일 평전","4.3이 나에게 건넨 말","역사란 무엇인가"]},
+  Q:{E:[["인권이 지켜지지 않은 장면은 무엇인가요? 누가 누구에게 어떤 일을 했는지 써 봅시다.","RL.5.1"],["같은 사건을 겪은 두 사람은 어떻게 다르게 느꼈나요? 시점에 따라 달라지는 점을 비교해 봅시다.","RL.5.6"],["인권을 지키기 위해 책 속 인물은 어떻게 행동했나요? 우리가 배울 점은 무엇인가요?","RL.5.2"],["인권을 다룬 다른 책(글)과 닮은 점과 다른 점을 말해 봅시다.","RL.5.9"]],
+   M:[["사건이 어떤 순서로 전개되나요? 인물의 선택이 드러나는 대목을 정확히 인용해 정리해 봅시다.","RL.8.1"],["같은 시대를 다룬 두 작품(글)이 사건을 어떻게 다르게 보여 주나요? 필자의 관점 차이를 비교해 봅시다.","RI.8.6"],["작품이 말하는 연대와 용기의 의미를 중심 생각으로 정리하고 근거를 제시해 봅시다.","RL.8.2"],["오늘의 노동·평화·민주주의 문제 하나를 골라 책의 인물이라면 어떻게 했을지 토론해 봅시다.","SL.8.1"]],
+   H:[["전기·평전이나 기록에서 인물의 행동 동기를 가장 잘 보여 주는 근거를 정확히 인용해 정리해 봅시다.","RI.9-10.1"],["저자가 사건을 서술하는 순서와 강조점은 어떻게 의미를 만드나요? 서술 방식의 효과를 분석해 봅시다.","RI.9-10.5"],["같은 사건의 서로 다른 해석(역사서 대 증언·문학)을 비교해 어느 쪽 근거가 더 충실한지 평가해 봅시다.","RI.9-10.8"],["이 사건이 오늘 우리 지역과 시민의 삶에 던지는 질문을 하브루타로 정리해 봅시다.","SL.CCR.1"]]},
+  D:[["근거 인용","장면 확인","사건 순서와 선택 인용","동기를 보여 주는 근거 선택"],["관점","시점 비교","필자 관점 비교","해석의 충실성 평가"],["연결","다른 책과 비교","오늘의 문제에 적용","지역·시민의 삶과 토론"]]},
+ {id:"t4",app:"F",name:"미디어 · 디지털 · 인공지능",lead:"정보를 읽는 눈, 온라인의 말, 기술의 윤리를 묻는다.",
+  B:{E:["뉴스속보! 가짜 뉴스 속에서 진짜 뉴스를 찾다!","악플 전쟁","햇빛초 대나무 숲에 새 글이 올라왔습니다","인공지능 로봇 학교에 가다"],M:["너를 위한 B컷","인공지능 윤리를 부탁해","인공지능 쫌 아는 10대"],H:["AI 이후의 세계","인공지능이 스포츠 심판이라면","AI, 예술의 미래를 묻다","인간은 필요없다"]},
+  Q:{E:[["가짜 뉴스(악플)의 예로 책에 나온 것은 무엇인가요? 누가, 무엇을 퍼뜨렸는지 찾아 써 봅시다.","RI.5.1"],["진짜 뉴스와 가짜 뉴스를 구별하는 방법으로 책이 알려 주는 점을 정리해 봅시다.","RI.5.8"],["온라인에 쓴 글이 읽는 사람에게 주는 영향을 책 속 인물의 입장에서 설명해 봅시다.","RL.5.6"],["우리 반 온라인 대화 약속을 책의 내용을 바탕으로 만들어 봅시다.","SL.CCR.1"]],
+   M:[["필자는 SNS나 AI의 어떤 특성을 문제로 지적하나요? 근거를 정확히 인용해 봅시다.","RI.8.1"],["글의 주장과 근거는 타당한가요? 근거가 부족하거나 관련 없는 부분을 평가해 봅시다.","RI.8.8"],["같은 주제에 서로 다른 정보를 제시하는 두 글에서 사실 관계가 어떻게 충돌하는지 찾아봅시다.","RI.8.9"],["내 SNS 사용 습관에서 바꿀 한 가지를 책을 근거로 토론하고 실천 약속으로 정리해 봅시다.","SL.8.1"]],
+   H:[["AI와 기술 발전에 대한 저자의 핵심 주장을 가장 잘 보여 주는 근거를 정확히 인용해 봅시다.","RI.9-10.1"],["기술의 편익과 위험을 논증하는 구조를 분석하고, 사용된 수사적 전략을 평가해 봅시다.","RI.9-10.5"],["서로 다른 책이 AI의 미래를 어떻게 다르게 전망하는지 비교하고 논증의 타당성을 평가해 봅시다.","RI.9-10.8"],["AI가 심판·창작·노동에 쓰이는 사례 하나를 골라 윤리 기준과 규제 방안을 논증하는 글을 써 봅시다.","W.CCR.9"]]},
+  D:[["근거 인용","예시 찾기","주장·근거 정확 인용","핵심 주장에 가장 강한 근거 선택"],["평가","진짜·가짜 구별법","근거의 타당성 평가","논증 구조와 전략 평가"],["비교·적용","반 약속 만들기","두 글 비교·실천 약속","서로 다른 전망 비교·논증문"]]},
+ {id:"t5",app:"C",name:"환경 · 기후 · 지속가능한 삶",lead:"지구와 공존하는 삶의 방식을 읽고 판단한다.",
+  B:{E:["플라스틱 섬","두번째 지구는 없다"],M:["청소년을 위한 기후변화 에세이","과학선생님이 읽어주는 기후변화 보고서","지구를 위한 소비 수업"],H:["기후변화, 그게 좀 심각합니다","침묵의 봄","2050 거주불능 지구"]},
+  Q:{E:[["환경이 오염되거나 파괴되는 원인은 무엇인가요? 글이나 그림에서 찾아 써 봅시다.","RI.5.1"],["이 책은 우리가 무엇을 해야 한다고 말하나요? 그 근거를 책 속에서 찾아 설명해 봅시다.","RI.5.8"],["그림책의 장면이 환경 문제를 어떻게 보여 주는지, 글과 그림이 함께 만드는 의미를 말해 봅시다.","RL.5.7"],["오늘부터 실천할 수 있는 일을 책의 내용과 연결해 세 가지 써 봅시다.","W.CCR.9"]],
+   M:[["기후변화의 원인과 결과를 글에서 정확한 근거로 인용해 정리해 봅시다.","RI.8.1"],["필자가 과학적 사실과 자기 주장을 어떻게 구분해 서술하는지 찾아 설명해 봅시다.","RI.8.6"],["글이 제시하는 대안(소비·에너지)은 얼마나 타당한가요? 근거의 충분성을 평가해 봅시다.","RI.8.8"],["내 소비 습관 하나를 정해 바꾸는 실험 계획을 세우고 책의 근거로 이유를 말해 봅시다.","SL.8.1"]],
+   H:[["기후위기의 심각성을 보이기 위해 저자가 제시한 핵심 근거(수치·사례)를 정확히 인용해 정리해 봅시다.","RI.9-10.1"],["과학적 사실 서술과 경고·설득의 어조가 한 책에서 어떻게 섞이는지 구조와 전략을 분석해 봅시다.","RI.9-10.5"],["『침묵의 봄』 이후 환경 담론과 오늘의 기후 담론의 주장을 비교해 논증의 타당성을 평가해 봅시다.","RI.9-10.8"],["우리 지역의 환경 현안 하나를 골라 책의 근거를 인용한 정책 제안서를 써 봅시다.","W.CCR.9"]]},
+  D:[["근거 인용","원인 찾기","원인·결과 정확 인용","수치·사례 중 가장 강한 근거 선택"],["서술 방식","그림과 글의 관계","사실과 주장의 구분","구조와 설득 전략 분석"],["실천·적용","내가 할 일 세 가지","소비 실험 계획","지역 정책 제안서"]]},
+ {id:"t6",app:"A",name:"정체성 · 우정 · 성장과 상실",lead:"나는 누구이며, 관계와 상실 속에서 어떻게 자라는가?",
+  B:{E:["긴긴밤","마당을 나온 암탉","몬스터 차일드"],M:["긴긴밤","마당을 나온 암탉","아몬드","체리새우: 비밀글입니다"],H:["난장이가 쏘아올린 작은 공","지켜야 할 세계","이처럼 사소한 것들"]},
+  Q:{E:[["주인공이 처음과 끝에서 어떻게 달라졌는지 장면을 골라 써 봅시다.","RL.5.3"],["주인공과 친구의 마음을 말이나 행동으로 확인할 수 있는 대목을 찾아 비교해 봅시다.","RL.5.6"],["이 이야기가 말하는 ‘나다움’이나 우정은 무엇인가요? 내 말로 주제를 정리해 봅시다.","RL.5.2"],["같은 책을 읽은 친구의 생각과 내 생각이 어떻게 다른지 이야기해 봅시다.","SL.CCR.1"]],
+   M:[["주인공의 선택이 전환점이 된 대목을 정확히 인용해 근거로 설명해 봅시다.","RL.8.1"],["인물의 말과 행동, 서술자의 어조가 상실과 성장의 감정을 어떻게 드러내는지 분석해 봅시다.","RL.8.4"],["작품이 말하는 삶의 의미를 중심 생각으로 정리하고, 장면마다 어떻게 발전하는지 설명해 봅시다.","RL.8.2"],["같은 이야기를 읽은 친구와 해석이 달랐던 대목을 하브루타로 토론해 봅시다.","SL.8.1"]],
+   H:[["인물의 선택과 갈등에서 성장의 의미를 가장 강하게 드러내는 대목을 정확히 인용해 정리해 봅시다.","RL.9-10.1"],["복합적인 인물의 동기와 사건 전개가 작품의 주제를 어떻게 형성하는지 분석해 봅시다.","RL.9-10.3"],["작가의 서술 전략(시점·거리감)이 독자의 해석을 어떻게 이끄는지, 다른 해석이 가능한지 평가해 봅시다.","RL.9-10.1"],["내 삶의 한 장면을 작품의 인물과 연결해 서평 또는 성찰 에세이로 써 봅시다.","W.CCR.9"]]},
+  D:[["근거 인용","장면 고르기","전환점 대목 인용","가장 강한 대목 선택"],["인물·구조","처음과 끝 비교","어조와 표현 분석","동기·서술 전략 분석"],["표현","친구와 생각 비교","해석 차이 토론","서평·성찰 에세이"]]}
+];
+const LAD_LV = [["E","초등","e3","var(--tC)"],["M","중학","m","var(--tE)"],["H","고등","h","var(--tH)"]];
+const LAD_STEP = ["① 사실: 무엇을 말하는가","② 구조·관점: 어떻게 만들어졌는가","③ 의미: 무엇을 뜻하는가","④ 적용: 무엇을 하게 하는가"];
+const lnorm = s=>String(s).replace(/[\s.,!?:"“”'’‘~\-()]+/g,"");
+let LS = {t:"t1"};
+function ladBook(title,lvKey){
+  const pool = BOOKS.filter(b=> lvKey==="E" ? b.lv.startsWith("e") : b.lv===lvKey.toLowerCase());
+  return pool.find(b=>lnorm(b.title)===lnorm(title));
+}
+function renderLadder(){
+  const T=LADDER.find(x=>x.id===LS.t)||LADDER[0]; const at=themeOf(T.app);
+  const tabs=LADDER.map(x=>`<button data-lt="${x.id}" aria-pressed="${x.id===T.id}" style="--tc:var(--t${x.app})">${esc(x.name)}</button>`).join("");
+  const stages=LAD_LV.filter(([k,nm,sid])=>ED.stages.includes(sid)).map(([k,nm,sid,col])=>{
+    const bs=T.B[k].map(t=>ladBook(t,k)).filter(Boolean);
+    const miss=T.B[k].filter(t=>!ladBook(t,k));
+    const qs=T.Q[k].map((q,i)=>`<li><b class="muted small">${LAD_STEP[i]}</b><br>${esc(q[0])}<span class="std" title="CCSS 대응 기준">${esc(q[1])}</span></li>`).join("");
+    return `<section class="lad-stage" style="--lc:${col}"><h3>${nm}${k==="E"?" (5~6학년 기준)":""}</h3><ol>${qs}</ol>
+      <div class="books">${bs.map(bookCard).join("")}</div>${miss.length?`<p class="small muted">목록 밖: ${miss.map(esc).join(", ")}</p>`:""}
+      <div class="row"><button class="btn pri sm" data-lstart="${T.id}|${k}">이 질문으로 활동 시작</button><span class="small muted">① 읽기의 ‘하브루타 질문’ 칸에 네 질문이 들어갑니다.</span></div></section>`;
+  }).join("");
+  const deep=`<div class="tblwrap"><table class="cls"><tr><th>깊어지는 지점</th><th>초등</th><th>중학</th><th>고등</th></tr>${T.D.map(r=>`<tr>${r.map(c=>`<td style="white-space:normal">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  $("#view").innerHTML=`
+    <p class="muted small">${TEACHER?"":"내 학교급 질문을 네 단계로 따라가 보세요. "}같은 주제를 초→중→고로 읽을 때 질문이 어떻게 깊어지는지 보여 줍니다. 모든 단계는 사실 → 구조·관점 → 의미 → 적용 순서이고, 질문 끝 태그는 대응하는 CCSS 읽기·쓰기·말하기 기준 코드입니다.<sup><a href="#lf1">[8]</a><a href="#lf2">[9]</a><a href="#lf3">[10]</a></sup></p>
+    <div class="lad-themes">${tabs}</div>
+    <div class="detail" style="--tc:var(--t${T.app})"><span class="chip t" style="--tc:var(--t${T.app})">대주제: ${at.name}</span>
+      <h2 style="margin-top:6px">${esc(T.name)}</h2><p class="bigq muted">${esc(T.lead)}</p>
+      ${stages}<h3 style="font-size:16px;margin:14px 0 6px">초→중→고, 어디가 깊어지나</h3>${deep}</div>
+    <div class="guide" style="margin-top:16px;max-width:none"><h3>각주</h3>
+      <p class="fn" id="lf1">[8] CCSS ELA 읽기·쓰기·말하기 기준(공식 원문). <a href="https://www.thecorestandards.org/ELA-Literacy/" target="_blank" rel="noopener">thecorestandards.org</a></p>
+      <p class="fn" id="lf2">[9] Fisher, D., Frey, N., Anderson, H., &amp; Thayre, M. (2014). <i>Text-Dependent Questions, Grades 6–12</i>. Corwin. <a href="https://www.corwin.com/books/text-dependent-question-gr-6-12-241984" target="_blank" rel="noopener">corwin.com</a></p>
+      <p class="fn" id="lf3">[10] Coleman, D., &amp; Pimentel, S. (2011). <i>Publishers' Criteria for the CCSS in ELA &amp; Literacy, Grades 3–12</i>, pp. 6–7. <a href="https://www.isbe.net/Documents/pub_criteria_ela3-12.pdf" target="_blank" rel="noopener">isbe.net (PDF)</a></p>
+      <p class="fn">질문은 위 자료를 참고한 제안안입니다. 책의 장면·쪽수는 쓰는 판본에 맞춰 교사와 학생이 채워 주세요.</p></div>`;
+}
+function startLadder(id,k){
+  const T=LADDER.find(x=>x.id===id); const sid=LAD_LV.find(x=>x[0]===k)[2];
+  newCard(T.app,sid); const c=me().cards[0];
+  c.cur.read.myq=T.Q[k].map((q,i)=>`${["① 사실","② 구조·관점","③ 의미","④ 적용"][i]}: ${q[0]}`).join("\n");
+  save(); renderAll(); toast("질문 사다리를 하브루타 질문 칸에 넣었습니다");
+}
+
 /* ───────────── 전체 렌더 · 이벤트 ───────────── */
 function renderAll(){
   renderWho(); renderShelf();
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===S.tab));
-  ({map:renderMap, books:renderBooks, act:renderAct, data:renderData, guide:renderGuide})[S.tab]();
+  ({map:renderMap, books:renderBooks, ladder:renderLadder, act:renderAct, data:renderData, guide:renderGuide})[S.tab]();
 }
 document.addEventListener("click", e=>{
   const el=e.target.closest("button,[data-cell]"); if(!el) return;
@@ -1377,6 +1530,8 @@ document.addEventListener("click", e=>{
   if(d.tab){ S.tab=d.tab; save(); renderAll(); return; }
   if(d.cell){ const [t,s]=d.cell.split("|"); S.sel={theme:t,stage:s}; save(); renderMap(); document.querySelector(".detail").scrollIntoView({behavior:"smooth",block:"start"}); return; }
   if(d.start){ const [t,s]=d.start.split("|"); newCard(t,s); return; }
+  if(d.lt){ LS.t=d.lt; renderLadder(); return; }
+  if(d.lstart){ const [id,k]=d.lstart.split("|"); startLadder(id,k); return; }
   if(d.card){ S.curCard=d.card; save(); renderAct(); return; }
   if(d.unbook){ const c=curCard(); c.books=c.books.filter(x=>x!==d.unbook); save(); renderAct(); return; }
   if(d.ai){ runAI(+d.ai); return; }
@@ -1431,6 +1586,13 @@ function setField(el){
   if(p==="essay"){ const s=stageOf(c.stage), n=el.value.length, [lo,hi]=s.len; const cnt=$("#essay-cnt");
     cnt.textContent=`${n}자 (공백 포함) · 권장 ${s.lenTxt}`; cnt.className="cnt-line num "+(n>=lo&&n<=hi*1.15?"good":n?"low":""); }
 }
+$("#eyebrow").textContent = `하브루타 독서 300 · ${ED.label}`;
+document.querySelectorAll("nav.tabs button").forEach(b=>{ b.textContent = ED.tabs[b.dataset.tab]; });
+if(!TEACHER){ $("#who-edit").textContent = "내 정보";
+  const g = LEVELS_GOAL.find(l=>l.grades.some(x=>ED.grades.includes(x)));
+  $("#subline").textContent = ED.kid ? `${g.name} ${g.goal}권 목표 · 질문하며 읽는 하브루타 독서 · 읽기 → 이야기 나누기 → 쓰기 → 발표하기` : `${g.name} ${g.goal}권 목표 · 질문하는 하브루타 독서 · 읽기 → 토론 → 논술 → 구술`; }
+if(ED.kid) document.documentElement.classList.add("ed-kid");
+if(!TEACHER && !me().name) setTimeout(()=>editStudent(false), 300);
 renderAll();
 getSample(); getDownloads();
 </script>
