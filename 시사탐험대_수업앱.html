@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시사 탐험대 — 읽고·탐구하고·토론하고·쓰는 국어 퀘스트</title>
+<style>
+  :root{
+    --bg:#F4F1FA; --card:#FFFFFF; --line:#E3DDF0; --ink:#211B33; --soft:#5E5775; --faint:#9A93AE;
+    --brand:#6B4EFF; --brand2:#FF7A59; --ok:#1E9E6A; --ok-t:#E2F6EC; --bad:#D9423B; --bad-t:#FDE7E5;
+    --warn:#C98A06; --warn-t:#FFF4D6; --gold:#F5B700;
+    --shadow:0 2px 4px rgba(33,27,51,.06),0 10px 24px rgba(33,27,51,.07);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6}
+  button{font:inherit;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+  a{color:var(--brand)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+  /* ---------- 상단바 ---------- */
+  .top{position:sticky;top:0;z-index:20;background:linear-gradient(100deg,#3B1FB8,#6B4EFF 55%,#FF7A59);color:#fff;
+    box-shadow:0 4px 18px rgba(59,31,184,.25)}
+  .top .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .logo{font-weight:900;font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;cursor:pointer;background:none;border:0;color:#fff}
+  .logo small{font-weight:600;opacity:.8;font-size:12px}
+  .nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .nav button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700}
+  .nav button.on{background:#fff;color:#3B1FB8}
+  .chip{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700}
+  .chip .lv{background:var(--gold);color:#3a2a00;border-radius:999px;padding:2px 8px}
+  .chip .mini{width:70px;height:7px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+  .chip .mini i{display:block;height:100%;background:var(--gold)}
+
+  main{padding:24px 0 90px}
+  h1,h2,h3{letter-spacing:-.4px;line-height:1.3}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+  .muted{color:var(--soft)} .faint{color:var(--faint);font-size:13px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--brand);color:#fff;box-shadow:0 3px 0 #4a31c7;transition:transform .08s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4a31c7}
+  .btn.alt{background:#fff;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+  .btn.go{background:var(--ok);box-shadow:0 3px 0 #127048}
+  .btn.warm{background:var(--brand2);box-shadow:0 3px 0 #d35634}
+  .btn.ghost{background:transparent;color:var(--soft);box-shadow:none;border:1px dashed var(--line)}
+  .btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+  input[type=text],input[type=number],textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#FCFBFF;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--brand)}
+  textarea{min-height:84px;resize:vertical}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:#EFEAFE;color:#4a31c7}
+
+  /* ---------- 홈 ---------- */
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .hero h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px)}
+  .xpbar{height:16px;background:#ECE7FA;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px;transition:width .6s}
+  .lvbig{font-size:44px;line-height:1}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+  .bd{text-align:center;padding:10px 6px;border-radius:14px;border:2px dashed var(--line);font-size:12px;font-weight:700;color:var(--faint)}
+  .bd .e{font-size:30px;filter:grayscale(1);opacity:.35;display:block}
+  .bd.got{border:2px solid var(--gold);background:#FFFAE6;color:var(--ink)}
+  .bd.got .e{filter:none;opacity:1}
+  .quest{position:relative;overflow:hidden;border-top:8px solid var(--tc)}
+  .quest .ico{font-size:40px}
+  .quest h3{margin:6px 0 4px}
+  .quest .rec{position:absolute;top:12px;right:12px}
+  .nodes{display:flex;align-items:center;gap:4px;margin:14px 0 12px}
+  .node{flex:1;text-align:center;font-size:12px;font-weight:700}
+  .node .c{width:42px;height:42px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#EEE;border:3px solid #DDD}
+  .node.done .c{background:var(--tc);border-color:var(--tc);color:#fff}
+  .node.open .c{background:#fff;border-color:var(--tc);animation:pulse 1.6s infinite}
+  .node.lock .c{opacity:.5}
+  .link{flex:0 0 14px;height:4px;background:#DDD;border-radius:3px;margin-top:-18px}
+  .link.done{background:var(--tc)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tc) 45%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:color-mix(in srgb,var(--tc) 14%,white);color:color-mix(in srgb,var(--tc) 80%,black)}
+  .plist{display:flex;gap:8px;flex-wrap:wrap}
+  .plist button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700}
+  .plist button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  /* ---------- 퀘스트 ---------- */
+  .qhead{border-radius:var(--r);padding:22px;color:#fff;background:linear-gradient(120deg,var(--tc),color-mix(in srgb,var(--tc) 55%,#1b1030));box-shadow:var(--shadow)}
+  .qhead h2{margin:4px 0 6px;font-size:clamp(21px,3.4vw,28px)}
+  .qhead .q{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:8px}
+  .stagetabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+  .stab{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;text-align:center;font-weight:800;font-size:14px}
+  .stab small{display:block;font-weight:600;color:var(--faint);font-size:11px}
+  .stab.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,white)}
+  .stab.done{border-color:var(--ok)}
+  .stab.lock{opacity:.5}
+  .goalbox{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .block{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  .block.done{border-color:color-mix(in srgb,var(--ok) 50%,white)}
+  .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .bh h3{margin:0;font-size:18px}
+  .xptag{font-size:12px;font-weight:900;color:#7a5a00;background:#FFF1BF;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .block.done .xptag{background:var(--ok-t);color:var(--ok)}
+  .passage{font-size:16.5px;line-height:1.95;background:#FFFDF6;border:1px solid #F1E6C6;border-radius:14px;padding:16px 18px}
+  .passage h4{margin:0 0 8px;font-size:19px}
+  .passage p{margin:0 0 10px;text-indent:.6em}
+  .passage b{background:linear-gradient(transparent 60%,#FFE58A 60%)}
+  .item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#FCFBFF}
+  .item .t{font-weight:700;margin-bottom:7px}
+  .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;font-weight:700;font-size:14px;text-align:left}
+  .opt:hover{border-color:var(--brand)}
+  .opt.right{background:var(--ok-t);border-color:var(--ok);color:#0f5c3c}
+  .opt.wrong{background:var(--bad-t);border-color:var(--bad);color:#8d1f19;animation:shake .35s}
+  .opt.pick{background:#EFEAFE;border-color:var(--brand)}
+  .opts.col{flex-direction:column}
+  .opts.col .opt{width:100%}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .explain{margin-top:8px;font-size:14px;border-radius:10px;padding:8px 10px;background:var(--ok-t);color:#0f5c3c}
+  .explain.no{background:var(--bad-t);color:#8d1f19}
+  .explain.info{background:#EEF3FF;color:#24408f}
+  .mock{max-width:330px;margin:4px auto 10px;border-radius:22px;background:#111;color:#fff;padding:16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .mock .scr{border-radius:14px;background:linear-gradient(160deg,#ff3d7f,#ffb13d);padding:28px 14px;text-align:center;font-weight:900;font-size:21px;line-height:1.35;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .mock .meta{font-size:12.5px;margin-top:10px;opacity:.9}
+  .srcs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+  .src{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:14px}
+  .src b{display:block}
+  .sent{display:inline;cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .15s}
+  .sent:hover{background:#F1ECFF}
+  .sent.flag{background:#FFE1DE;text-decoration:underline wavy var(--bad)}
+  .sent.fixed{background:var(--ok-t);text-decoration:none}
+  .aibox{background:#F5F7FF;border:1px solid #D9E0FB;border-radius:14px;padding:14px;line-height:2}
+  .aibox .who{font-weight:900;color:#24408f;margin-bottom:4px}
+  table.t{width:100%;border-collapse:collapse;font-size:14px}
+  table.t th,table.t td{border:1px solid var(--line);padding:6px;vertical-align:top}
+  table.t th{background:#F4F0FF;font-weight:800}
+  table.t input,table.t select{padding:5px 7px;border-radius:8px}
+  .stance{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+  .stance button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px}
+  .stance button.on{background:var(--tc);border-color:var(--tc);color:#fff}
+  .procon{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:600px){.procon{grid-template-columns:1fr}.stagetabs{grid-template-columns:repeat(2,1fr)}}
+  .pro,.con{border-radius:14px;padding:12px}
+  .pro{background:#E8F3FF;border:1px solid #BBD7F6}.con{background:#FFEDE8;border:1px solid #F6C6B8}
+  .motion{font-size:18px;font-weight:900;background:#1E1638;color:#fff;border-radius:14px;padding:16px;text-align:center;line-height:1.5}
+  .stepnum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tc);color:#fff;font-weight:900;font-size:14px;margin-right:6px}
+  .starter{font-size:13px;color:var(--soft);background:#F7F5FC;border-radius:8px;padding:5px 9px;margin:4px 0}
+  .counter{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:6px}
+  .gauge{height:12px;background:#EEE;border-radius:999px;overflow:hidden;position:relative}
+  .gauge i{display:block;height:100%;background:var(--warn);transition:width .3s}
+  .gauge.ok i{background:var(--ok)} .gauge.over i{background:var(--bad)}
+  .checks label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-weight:600}
+  .checks input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok)}
+  .stars{display:flex;gap:2px}
+  .stars button{background:none;border:0;font-size:24px;padding:0 2px;filter:grayscale(1);opacity:.35}
+  .stars button.on{filter:none;opacity:1}
+  .frame{background:#FFFBEA;border:1px dashed #E7C65A;border-radius:12px;padding:10px 12px;font-size:14px}
+  .frame li{margin:3px 0}
+  .stagefoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px dashed var(--tc);border-radius:var(--r);padding:16px;margin-top:18px}
+  .chart{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .note{font-size:13.5px;background:var(--warn-t);border-radius:10px;padding:8px 11px;color:#6b4a00;margin:8px 0}
+
+  /* ---------- 교사 도구 ---------- */
+  .tm{font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(48px,10vw,96px);text-align:center;line-height:1.1;letter-spacing:2px}
+  .tm.small{font-size:42px}
+  .tm.end{color:var(--bad);animation:shake .4s 3}
+  .seq{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .seq button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+  .seq button.on{background:#1E1638;color:#fff}
+  .team{display:grid;grid-template-columns:40px 1fr 70px auto;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
+  .team .medal{font-size:26px;text-align:center}
+  .team .sc{font-size:26px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+  .picker{font-size:clamp(30px,7vw,56px);font-weight:900;text-align:center;padding:20px;border-radius:16px;background:#1E1638;color:#fff;min-height:110px}
+  .lib li{margin:10px 0}
+  .lib .why{font-size:14px;color:var(--soft)}
+
+  /* ---------- 토스트·폭죽 ---------- */
+  #toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .toast{background:#1E1638;color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:pop .3s;max-width:320px}
+  .toast.xp{background:linear-gradient(90deg,#6B4EFF,#FF7A59)}
+  .toast.badge{background:#FFF7D1;color:#3a2a00;border:2px solid var(--gold)}
+  .toast.warn{background:var(--bad)}
+  @keyframes pop{from{transform:translateY(12px) scale(.9);opacity:0}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+  .modal{position:fixed;inset:0;background:rgba(20,12,40,.55);z-index:80;display:grid;place-items:center;padding:20px}
+  .modal .card{max-width:420px;text-align:center;animation:pop .35s}
+  .modal .big{font-size:72px;line-height:1}
+
+  @media print{
+    .top,#toasts,.noprint{display:none!important}
+    body{background:#fff}
+    .card,.block{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="logo" data-act="nav" data-v="home">🧭 시사 탐험대 <small>국어 교과 연계 퀘스트</small></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="chip" id="chip" hidden></div>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =========================================================
+   시사 탐험대 — 중학교 국어 교과 연계 시사 수업 앱
+   흐름: 읽기 → 교과별 탐구 → 질문·토론 → 글쓰기 (주제당 4차시)
+   저장: 브라우저 localStorage (서버 전송 없음)
+   ========================================================= */
+const STORE_KEY = 'sisa-quest-v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const len = s => String(s ?? '').trim().length;
+
+/* ---------------- 레벨·배지 ---------------- */
+const LEVELS = [
+  {xp:0,    name:'새내기 탐험가', icon:'🌱'},
+  {xp:150,  name:'정보 수집가',   icon:'🔎'},
+  {xp:350,  name:'근거 탐정',     icon:'🕵️'},
+  {xp:650,  name:'토론 전략가',   icon:'🗣️'},
+  {xp:1000, name:'시사 리더',     icon:'🌟'},
+  {xp:1400, name:'하브루타 마스터', icon:'🏆'},
+];
+const BADGES = {
+  first:     {e:'👣', n:'첫 발걸음',      d:'처음으로 한 단계를 완료했어요.'},
+  perfect:   {e:'🎯', n:'한 번에 정답',    d:'퀴즈를 실수 없이 통과했어요.'},
+  detective: {e:'🕵️', n:'출처 탐정',      d:'숏폼 영상의 출처를 끝까지 추적했어요.'},
+  factcheck: {e:'✅', n:'팩트체커',       d:'AI 답변의 오류를 원자료로 찾아냈어요.'},
+  data:      {e:'📊', n:'데이터 분석가',   d:'공간별 온도를 표와 그래프로 정리했어요.'},
+  asker:     {e:'❓', n:'질문왕',         d:'탐구 질문에 자기 생각을 모두 답했어요.'},
+  open:      {e:'🤝', n:'열린 토론가',     d:'상대 의견을 받아들일 조건을 생각했어요.'},
+  writer:    {e:'✍️', n:'제안하는 작가',   d:'처음으로 제안하는 글을 완성했어요.'},
+  shortform: {e:'📱', n:'정보 지킴이',     d:'‘숏폼 뉴스와 정보 확인’ 퀘스트 완료!'},
+  ai:        {e:'🤖', n:'AI 약속 설계자',  d:'‘생성형 AI와 나의 공부’ 퀘스트 완료!'},
+  heat:      {e:'🌡️', n:'기후 행동가',     d:'‘폭염과 우리의 배울 권리’ 퀘스트 완료!'},
+  master:    {e:'🏆', n:'하브루타 마스터', d:'세 퀘스트의 12단계를 모두 마쳤어요.'},
+};
+const STAGES = [
+  {n:'읽기', icon:'📖', les:'1차시', rec:'요약문과 궁금한 질문'},
+  {n:'탐구', icon:'🔬', les:'2차시', rec:'근거 기록표'},
+  {n:'토론', icon:'💬', les:'3차시', rec:'반론과 생각의 변화'},
+  {n:'쓰기', icon:'✍️', les:'4차시', rec:'제안문·건의문·안내문'},
+];
+const GRADE = {
+  '1': {min:400, max:600, label:'중1', hint:'짧은 자료 2개와 문장 틀을 활용해 생활 경험 중심으로 써요.'},
+  '2': {min:600, max:800, label:'중2', hint:'서로 다른 자료를 비교하고 주장·근거·반론을 갖춰 써요.'},
+  '3': {min:800, max:1000, label:'중3', hint:'자료의 한계를 검토하고, 대안의 실행 조건과 부작용까지 분석해요.'},
+};
+const SENT_OPTS = ['사실','의견','광고'];
+
+/* =========================================================
+   주제(퀘스트) 데이터
+   ========================================================= */
+const TOPICS = [
+/* ---------------- ① 숏폼 뉴스 ---------------- */
+{
+  id:'shortform', order:1, icon:'📱', color:'#7C4DFF',
+  title:'숏폼 뉴스와 정보 확인',
+  question:'짧고 강렬한 영상 속 정보를 어떻게 확인할까?',
+  subjects:['국어','사회','정보'], product:'정보 확인 카드와 안내문',
+  goal:'미디어 정보의 출처와 근거를 확인하고, 확인 결과를 책임 있게 전달한다.',
+  subjLinks:[
+    ['국어','매체의 표현 방식, 비판적 읽기','제목과 본문의 차이, 감정적 표현 분석하기'],
+    ['사회','관점과 이해관계','같은 사건을 다룬 자료의 관점 비교하기'],
+    ['정보','정보 탐색과 검증','작성자·발행일·원자료를 추적하기'],
+  ],
+  passage:{
+    title:'15초 뉴스, 믿어도 될까?',
+    paras:[
+      '요즘 많은 청소년이 15초에서 1분 남짓한 짧은 영상으로 세상 소식을 접한다. 짧은 영상은 핵심을 빠르게 전달하지만, 화면을 가득 채운 큰 자막과 배경 음악, 빠른 편집은 내용보다 ‘느낌’을 먼저 남기기도 한다.',
+      '같은 사건이라도 어떤 <b>제목</b>을 붙이고 어떤 장면을 고르느냐에 따라 받는 인상이 달라진다. ‘충격’, ‘난리 난’ 같은 말은 사실을 알려 주기보다 감정을 움직이려는 표현이다. 또 영상 속에는 <b>사실</b>, 만든 사람의 <b>의견</b>, 상품을 팔려는 <b>광고</b>가 섞여 있는 경우가 많다.',
+      '그렇다면 어떻게 확인할 수 있을까? 먼저 누가, 언제 만든 영상인지 살펴본다. 다음으로 영상이 근거로 든 <b>원자료</b>(통계, 연구, 공식 발표)를 직접 찾아본다. 마지막으로 서로 독립된 다른 자료에서도 같은 내용이 확인되는지 <b>교차 확인</b>한다. 여러 사이트가 같은 <b>보도자료</b>를 그대로 옮긴 것이라면 근거는 여러 개가 아니라 사실상 하나다.',
+      '확인이 끝나지 않은 정보는 ‘거짓’이 아니라 ‘아직 확인되지 않은’ 정보다. 이럴 때는 공유를 잠시 미루는 것도 책임 있는 선택이다. 만약 잘못된 정보를 공유했다면, 바로잡는 글을 함께 올려 다른 사람이 오해하지 않도록 하는 것이 좋다.',
+    ],
+  },
+  words:[
+    ['원자료','정보가 처음 나온 바탕 자료(통계, 연구 보고서, 공식 발표 등)'],
+    ['교차 확인','서로 독립된 여러 자료로 같은 내용이 맞는지 확인하는 일'],
+    ['보도자료','기관이나 기업이 언론에 알리려고 만들어 배포하는 자료'],
+    ['출처','정보나 자료가 나온 곳'],
+    ['오정보','사실과 다르게 잘못 알려진 정보'],
+  ],
+  sorts:[
+    ['이 영상은 2026년 11월 3일에 게시되었다.','사실','게시 날짜는 확인할 수 있는 사실이에요.'],
+    ['이 영상을 만든 사람은 정말 멋진 사람이다.','의견','‘멋지다’는 사람마다 다르게 판단하는 평가예요.'],
+    ['지금 링크를 누르면 이 음료를 30% 싸게 살 수 있어요!','광고','상품 구매를 이끄는 문장은 광고예요.'],
+    ['조회 수가 많은 영상이니까 믿어도 된다.','의견','조회 수와 정확성은 다른 문제예요. 근거 없는 판단이에요.'],
+    ['영상에 나온 통계 수치는 원자료에서 확인할 수 있다.','사실','원자료를 찾아 대조하면 참·거짓을 가릴 수 있는 내용이에요.'],
+    ['단 하루! 구독자 한정 특가 이벤트','광고','기간 한정·특가는 대표적인 광고 표현이에요.'],
+  ],
+  explore:[
+    {type:'mock', title:'출처 탐정 미션: 이 영상, 공유해도 될까?', xp:40},
+    {type:'quiz', title:'탐구 질문 퀴즈', xp:25, items:[
+      {q:'조회 수가 많으면 믿을 만한 정보인가?', o:['그렇다. 많은 사람이 본 것은 검증된 것이다.','아니다. 조회 수는 인기를 보여 줄 뿐 정확성을 보여 주지 않는다.','조회 수가 100만 이상이면 믿을 만하다.'], a:1,
+       ex:'조회 수는 ‘얼마나 많이 퍼졌는가’를 보여 줄 뿐, ‘얼마나 정확한가’와는 별개예요. 자극적인 정보일수록 더 빨리 퍼지기도 해요.'},
+      {q:'여러 사이트가 같은 보도자료를 그대로 옮겼다면, 독립적인 근거가 여러 개 있는 것인가?', o:['그렇다. 사이트 수만큼 근거가 있다.','아니다. 출처가 하나이므로 사실상 근거는 하나다.'], a:1,
+       ex:'원래 출처가 같으면 여러 번 옮겨져도 근거는 하나예요. 서로 다른 사람이 따로 조사한 자료여야 ‘독립된 근거’예요.'},
+      {q:'‘확인되지 않은 정보’와 ‘거짓으로 확인된 정보’의 차이로 알맞은 것은?', o:['둘은 같은 말이다.','확인되지 않은 정보는 아직 참·거짓 판단을 보류해야 하는 상태이고, 거짓으로 확인된 정보는 근거로 틀렸음이 밝혀진 것이다.','확인되지 않은 정보는 모두 거짓이다.'], a:1,
+       ex:'아직 근거가 부족한 정보는 ‘판단 보류’가 알맞아요. 성급하게 거짓이라고 단정하는 것도, 사실처럼 퍼뜨리는 것도 피해야 해요.'},
+    ]},
+    {type:'evidence', title:'근거 기록표', xp:30},
+  ],
+  motion:'우리 학급 온라인 공간에서는 출처를 확인한 시사 정보만 공유하도록 규칙을 정해야 한다.',
+  pro:['오정보가 퍼지는 것을 막을 수 있다.','공유하는 사람이 정보에 책임감을 갖게 된다.'],
+  con:['출처를 확인하는 데 시간과 노력이 많이 든다.','규칙이 부담스러워 의견 나누기가 줄어들 수 있다.'],
+  writing:{
+    title:'공유 버튼을 누르기 전',
+    kind:'안내문',
+    elements:['출처를 확인하는 절차','판단을 보류해야 하는 경우','잘못 공유한 정보를 수정하는 방법'],
+    outline:['처음: 어떤 문제가 있나요? (숏폼 정보를 그대로 공유했을 때 생기는 일)','가운데: 확인 절차 / 판단을 보류할 때 / 잘못 공유했을 때 바로잡는 법','끝: 우리 반에 하고 싶은 제안이나 다짐'],
+    frames:['우리는 하루에도 여러 번 ( )을/를 통해 소식을 접한다.','공유하기 전에는 첫째, ( )을/를 확인한다. 둘째, ( ).','( )한 경우에는 공유를 잠시 미루는 것이 좋다.','만약 잘못된 정보를 공유했다면 ( ).','공유 버튼을 누르기 전 10초, ( )을/를 생각하자.'],
+  },
+},
+/* ---------------- ② 생성형 AI ---------------- */
+{
+  id:'ai', order:2, icon:'🤖', color:'#0FA3A3',
+  title:'생성형 AI와 나의 공부',
+  question:'AI의 도움을 받은 과제는 어디까지 나의 작품일까?',
+  subjects:['국어','정보','도덕'], product:'우리 반 AI 활용 약속',
+  goal:'AI 활용의 장점과 한계를 이해하고, 자신의 학습과 책임을 지키는 활용 기준을 제안한다.',
+  subjLinks:[
+    ['국어','주장과 근거, 제안하는 글','AI 활용 규칙을 제안하는 글 쓰기'],
+    ['정보','AI의 특성, 정보의 정확성 확인','AI 답변을 원자료와 비교하기'],
+    ['도덕','정직·공정성·책임','과제 수행에서 허용할 도움의 범위 정하기'],
+  ],
+  passage:{
+    title:'AI가 도와준 과제, 누구의 작품일까?',
+    paras:[
+      '<b>생성형 AI</b>는 질문을 입력하면 글, 그림, 요약을 순식간에 만들어 낸다. 모르는 낱말의 뜻을 쉽게 풀어 주거나, 글의 개요를 짤 때 아이디어를 주기도 한다. 잘 쓰면 공부를 돕는 든든한 도우미가 될 수 있다.',
+      '그러나 AI의 답변이 언제나 정확한 것은 아니다. AI는 그럴듯한 문장을 만들어 내지만, 사실과 다른 내용이나 존재하지 않는 출처를 말할 때도 있다. 그래서 AI가 알려 준 내용은 교과서나 공식 자료 같은 <b>원자료</b>와 비교해 확인해야 하며, 어떤 도움을 받았는지 밝히는 것이 좋다.',
+      '무엇보다 공부의 목적을 생각해야 한다. 맞춤법 검사처럼 글을 다듬는 도움과, 내 생각을 대신 써 주는 <b>대필</b>은 다르다. 생각을 정리하고 표현하는 과정은 스스로 해야 실력이 자란다.',
+      '학생마다 사용할 수 있는 기기나 서비스가 다르다는 점도 생각해야 한다. 어떤 학생은 유료 AI를 쓰고 어떤 학생은 쓸 수 없다면 평가가 <b>공정</b>하다고 말하기 어렵다. 유네스코(UNESCO)도 교육에서 생성형 AI를 활용할 때 인간 중심의 활용, <b>개인정보</b> 보호, 연령에 맞는 교육적 설계가 필요하다고 강조했다.',
+    ],
+  },
+  words:[
+    ['생성형 AI','학습한 자료를 바탕으로 새로운 글·그림 등을 만들어 내는 인공지능'],
+    ['대필','남의 글을 대신 써 줌'],
+    ['원자료','정보가 처음 나온 바탕 자료(교과서, 공식 통계, 원문 등)'],
+    ['공정성','모두에게 고르고 바른 기준이 적용되는 성질'],
+    ['개인정보','이름·연락처·얼굴 사진처럼 특정 개인을 알아볼 수 있는 정보'],
+  ],
+  sorts:[
+    ['생성형 AI는 사실과 다른 내용을 답할 때가 있다.','사실','여러 연구와 사용 사례로 확인된 AI의 특성이에요.'],
+    ['AI를 쓰는 학생은 모두 게으르다.','의견','근거 없이 모두를 하나로 묶은 평가예요.'],
+    ['지금 가입하면 AI 글쓰기 프로그램 첫 달 무료!','광고','가입을 이끄는 홍보 문장이에요.'],
+    ['AI 답변은 교과서나 공식 자료와 비교해 확인할 수 있다.','사실','원자료와 대조하는 방법이 있다는 것은 사실이에요.'],
+    ['AI 덕분에 숙제가 훨씬 재미있어졌다.','의견','‘재미있다’는 개인의 느낌이에요.'],
+    ['이 AI만 있으면 수행평가 만점 보장!','광고','결과를 ‘보장’한다는 과장된 홍보 문장이에요.'],
+  ],
+  explore:[
+    {type:'scope', title:'도움의 범위 정하기 (정답 없는 토의 카드)', xp:30},
+    {type:'factcheck', title:'AI 답변 팩트체크: 원자료와 비교하기', xp:40},
+    {type:'questions', title:'탐구 질문에 답하기', xp:30, qs:[
+      '맞춤법 검사, 개요 작성, 본문 대필은 어떤 점에서 다른가?',
+      'AI 사용 사실을 밝히면 공정성 문제가 모두 해결되는가?',
+      'AI를 활용해도 학생이 직접 해야 하는 일은 무엇인가?',
+    ]},
+  ],
+  motion:'우리 학급은 사용 내역을 공개하는 조건으로 수행평가 준비 과정에서 생성형 AI 사용을 허용해야 한다.',
+  pro:['낱말 풀이, 아이디어 탐색 등 학습에 도움을 받을 수 있다.','앞으로 꼭 필요한 AI 활용 역량을 기를 수 있다.'],
+  con:['스스로 생각하고 정리하는 과정을 건너뛸 수 있다.','이용 여건이 달라 평가의 공정성이 흔들릴 수 있다.'],
+  writing:{
+    title:'우리 반 AI 활용 약속',
+    kind:'제안문',
+    elements:['허용하는 활동','제한하는 활동','사용 내역을 공개하는 방식','AI 답변의 사실을 확인하는 방법'],
+    outline:['처음: AI 활용 약속이 왜 필요한가요?','가운데: 허용 활동 / 제한 활동 / 사용 내역 공개 방식 / 사실 확인 방법','끝: 약속을 지키면 우리 반이 어떻게 달라질까요?'],
+    frames:['요즘 우리 반 친구들은 ( )할 때 AI를 사용한다.','우리 반은 ( ), ( )에는 AI 사용을 허용하자.','하지만 ( )은/는 스스로 해야 한다. 왜냐하면 ( ) 때문이다.','AI를 사용했다면 ( )에 ( )을/를 밝힌다.','AI의 답은 ( )와/과 비교해 사실인지 확인한다.'],
+  },
+},
+/* ---------------- ③ 폭염 ---------------- */
+{
+  id:'heat', order:3, icon:'🌡️', color:'#F26B21',
+  title:'폭염과 우리의 배울 권리',
+  question:'기후 위기에 대응하여 학교는 누구를, 어떻게 보호해야 할까?',
+  subjects:['국어','과학','사회','수학'], product:'학교 더위 지도와 건의문',
+  goal:'기후 문제가 학교생활에 미치는 영향을 조사하고, 근거를 바탕으로 개선 방안을 제안한다.',
+  subjLinks:[
+    ['국어','자료를 활용한 설명과 건의','조사 결과를 바탕으로 학교에 건의문 쓰기'],
+    ['과학','날씨와 기후, 햇빛·그늘·환기','공간별 환경 차이와 원인 살펴보기'],
+    ['사회','권리·공공정책·형평성','지원 우선순위와 선정 기준 토의하기'],
+    ['수학','자료 수집과 그래프','공간별 측정값을 표·그래프로 나타내기'],
+  ],
+  passage:{
+    title:'폭염 속 교실, 우리는 잘 배우고 있을까?',
+    paras:[
+      '여름철 기온이 크게 오르는 날이 이어지면 학교생활도 영향을 받는다. 뙤약볕 아래 등굣길, 운동장 체육 수업, 햇빛이 강하게 드는 교실에서 학생들은 더위 때문에 집중하기 어렵다고 말한다.',
+      '더위의 정도는 공간마다 다르다. 같은 학교라도 햇빛이 드는 방향, <b>그늘</b>의 유무, <b>환기</b> 상태, 냉방 시설에 따라 온도 차이가 날 수 있다. 또 몸이 약하거나 먼 거리를 걸어서 통학하는 학생처럼, 같은 더위에도 더 큰 영향을 받는 사람이 있다.',
+      '대응 방법도 여러 가지다. 냉방 기기를 늘리거나, 그늘막을 설치하거나, 환기를 개선하거나, 더운 시간대의 야외 활동을 조정할 수 있다. 하지만 학교 <b>예산</b>은 한정되어 있으므로 어디에 먼저, 얼마나 쓸지 기준을 정해야 한다. 이때 모두에게 똑같이 나누는 것과 필요한 곳에 먼저 지원하는 것 가운데 무엇이 <b>형평성</b>에 맞는지 따져 볼 필요가 있다.',
+      '유니세프(UNICEF)는 폭염·태풍·홍수 같은 기후 위험 때문에 세계 곳곳에서 많은 학생의 학교 교육이 중단되거나 방해받았다고 보고했다. 다만 세계의 사례와 우리 학교의 상황은 구분해서 살펴야 하며, 며칠의 기온만 보고 기후 변화를 판단해서는 안 된다. <b>날씨</b>는 짧은 기간의 대기 상태이고, <b>기후</b>는 오랜 기간에 걸친 평균적인 상태이기 때문이다.',
+    ],
+  },
+  words:[
+    ['날씨','비교적 짧은 기간(몇 시간~며칠)의 기온·비·바람 같은 대기 상태'],
+    ['기후','한 지역에서 오랜 기간(보통 30년)에 걸쳐 나타나는 평균적인 대기 상태'],
+    ['환기','더러운 공기를 내보내고 바깥의 맑은 공기를 들이는 일'],
+    ['예산','어떤 일에 쓰려고 미리 계획해 둔 돈'],
+    ['형평성','형편과 필요를 고려해 고르고 알맞게 대우하는 성질'],
+  ],
+  sorts:[
+    ['오늘 오후 2시 운동장 그늘의 기온은 33℃였다.','사실','측정해서 확인할 수 있는 내용이에요.'],
+    ['우리 학교 교실이 세상에서 가장 덥다.','의견','근거 없이 과장한 개인의 판단이에요.'],
+    ['이 휴대용 선풍기 하나면 폭염 걱정 끝!','광고','상품을 사도록 이끄는 과장 표현이에요.'],
+    ['그늘이 있는 곳은 햇빛이 직접 닿는 곳보다 대체로 덜 뜨겁다.','사실','과학적으로 확인할 수 있는 현상이에요.'],
+    ['더운 날에는 체육 수업을 모두 없애는 것이 맞다.','의견','‘~이 맞다’는 판단이 들어간 주장이에요.'],
+    ['여름 특가! 쿨매트 1+1 오늘만','광고','특가·1+1은 전형적인 광고 표현이에요.'],
+  ],
+  explore:[
+    {type:'quiz', title:'날씨일까, 기후일까?', xp:20, shared:['날씨','기후'], items:[
+      {q:'내일 오후에 소나기가 내린다.', a:0, ex:'하루 단위의 대기 상태 → 날씨'},
+      {q:'최근 30년 동안 이 지역 여름 평균 기온이 올랐다.', a:1, ex:'오랜 기간의 평균 변화 → 기후'},
+      {q:'오늘 아침 기온이 28℃였다.', a:0, ex:'특정 시각의 측정값 → 날씨'},
+      {q:'이 지역은 여름에 덥고 비가 많이 온다.', a:1, ex:'해마다 반복되는 평균적 특징 → 기후'},
+      {q:'수십 년 동안 열대야 일수가 늘어나는 경향이 있다.', a:1, ex:'장기간의 추세 → 기후'},
+    ]},
+    {type:'quiz', title:'측정 조건 맞추기', xp:25, items:[
+      {q:'교실과 운동장의 온도를 공정하게 비교하려면 어떻게 측정해야 할까?', o:['각자 편한 시간에 잰다.','같은 시각에, 같은 종류의 온도계로, 같은 높이에서 잰다.','더 더워 보이는 곳만 여러 번 잰다.'], a:1,
+       ex:'비교하려는 것(공간) 말고 다른 조건은 같게 맞춰야 공정한 비교가 돼요.'},
+      {q:'운동장 온도계를 햇빛이 내리쬐는 바닥에 놓고 쟀다. 무엇이 문제일까?', o:['문제없다.','직사광선과 달궈진 땅의 열 때문에 공기 온도보다 높게 나올 수 있다.','온도계가 고장 난다.'], a:1,
+       ex:'기온은 보통 직사광선을 피하고, 땅에서 떨어진 높이에서 재요.'},
+      {q:'하루 동안 공간별 온도를 잰 결과로 말할 수 있는 것은?', o:['우리 지역의 기후가 변했다.','그날 그 시각에 공간별로 온도 차이가 있었다.','내년 여름은 더 더울 것이다.'], a:1,
+       ex:'짧은 조사로는 기후 변화의 추세를 판단할 수 없어요. 결과의 범위를 정확히 말하는 것이 중요해요.'},
+    ]},
+    {type:'chart', title:'우리 학교 더위 지도 만들기 (과학·수학)', xp:40},
+    {type:'questions', title:'탐구 질문에 답하기', xp:30, qs:[
+      '하루의 더운 날씨와 장기적인 기후 변화는 어떻게 다른가?',
+      '공간별 온도를 비교할 때 측정 조건을 어떻게 맞춰야 하는가?',
+      '모든 공간에 같은 예산을 배분하는 것이 공정한가?',
+    ]},
+  ],
+  motion:'우리 학교는 폭염 대응 예산을 모든 공간에 똑같이 나누기보다 피해가 큰 공간에 먼저 사용해야 한다.',
+  pro:['더위 피해를 가장 빠르게 줄일 수 있다.','같은 예산으로 더 큰 지원 효과를 낼 수 있다.'],
+  con:['‘피해가 크다’는 선정 기준이 공정한지 따져야 한다.','지원받지 못한 다른 공간의 불편이 계속될 수 있다.'],
+  writing:{
+    title:'폭염에도 배우기 좋은 학교',
+    kind:'건의문',
+    elements:['조사 결과(측정값·설문 등)','지원 우선순위와 그 기준','실행 방법','예상되는 문제와 보완책'],
+    outline:['처음: 건의하게 된 까닭 (우리 학교 더위 문제)','가운데: 조사 결과 / 우선순위와 기준 / 실행 방법','끝: 예상되는 문제와 보완책, 건의 내용 정리'],
+    frames:['교장 선생님께, 저는 ( )학년 ( )입니다.','우리가 ( )월 ( )일 ( )시에 조사해 보니, ( )이/가 가장 더웠습니다.','그래서 ( )에 먼저 ( )을/를 설치해 주시기를 건의합니다.','이렇게 하면 ( )할 수 있습니다.','다만 ( )한 문제가 생길 수 있으므로 ( )도 함께 해 주시면 좋겠습니다.'],
+  },
+},
+];
+const TOPIC = id => TOPICS.find(t => t.id === id);
+
+/* ---------- AI 탐구용 데이터 ---------- */
+const SCOPE_ITEMS = [
+  ['맞춤법·띄어쓰기 검사','글의 내용은 내가 쓰고 표기만 다듬어요. 다만 고친 이유를 스스로 이해하는지가 중요해요.'],
+  ['모르는 낱말의 뜻 묻기','사전처럼 활용할 수 있어요. 국어사전과 한 번 더 비교하면 더 정확해요.'],
+  ['주제 아이디어 여러 개 받기','아이디어는 출발점일 뿐, 어떤 것을 고르고 왜 고르는지는 내 판단이에요.'],
+  ['글의 개요를 AI가 짜 주기','개요는 생각의 뼈대예요. 그대로 쓰면 내 생각의 순서가 사라질 수 있어요.'],
+  ['내가 쓴 초안에 피드백 받기','내 글을 바탕으로 하므로 학습에 도움이 될 수 있어요. 고칠지 말지는 내가 결정해요.'],
+  ['본문 전체를 AI가 대신 쓰기','생각하고 표현하는 과정을 건너뛰게 돼요. 평가의 공정성 문제도 생겨요.'],
+  ['AI가 알려 준 내용을 출처 없이 그대로 옮기기','틀린 내용이 섞일 수 있고, 어디서 온 정보인지 밝히지 않는 셈이에요.'],
+  ['친구의 이름·사진을 넣어 질문하기','다른 사람의 개인정보를 동의 없이 입력하면 안 돼요.'],
+];
+const SCOPE_CATS = ['🟢 허용','🟡 조건부(밝히고·확인)','🔴 스스로 하기'];
+const FACT_SENTS = [
+  {t:'훈민정음은 조선의 세종이 백성이 쉽게 글을 읽고 쓰도록 만든 문자입니다.', wrong:false},
+  {t:'훈민정음은 1446년에 처음 창제되었습니다.', wrong:true, fix:'창제는 1443년(세종 25년)이고, 1446년은 ‘반포’한 해예요.'},
+  {t:'처음 만들 때부터 자음 14자, 모음 10자의 24자로 이루어졌습니다.', wrong:true, fix:'처음에는 28자(자음 17자, 모음 11자)였고, 오늘날 쓰는 것이 24자예요.'},
+  {t:'훈민정음의 원리와 쓰임을 풀이한 책이 『훈민정음』 해례본입니다.', wrong:false},
+  {t:'『훈민정음』 해례본은 1997년 유네스코 세계기록유산으로 등재되었습니다.', wrong:false},
+  {t:'우리나라는 매년 10월 9일을 한글날로 기념합니다.', wrong:false},
+];
+
+/* =========================================================
+   저장소
+   ========================================================= */
+let DB = load();
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (d && d.profiles) return d;
+  }catch(e){}
+  return {profiles:{}, current:null, settings:{unlockAll:false}, teams:[
+    {name:'1모둠',score:0},{name:'2모둠',score:0},{name:'3모둠',score:0},{name:'4모둠',score:0}], names:''};
+}
+let saveTimer = null;
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => localStorage.setItem(STORE_KEY, JSON.stringify(DB)), 150); }
+function saveNow(){ clearTimeout(saveTimer); localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+const P = () => DB.profiles[DB.current];
+function newProfile(name, grade, team){
+  return {name, grade, team, xp:0, badges:[], awarded:{}, stages:{}, blocks:{}, inputs:{}, ans:{}, created:Date.now()};
+}
+const I = k => P().inputs[k] ?? '';
+const setI = (k, v) => { P().inputs[k] = v; save(); };
+
+/* =========================================================
+   보상: XP·레벨·배지
+   ========================================================= */
+function levelOf(xp){ let L = 0; LEVELS.forEach((l,i) => { if (xp >= l.xp) L = i; }); return L; }
+function award(key, xp, label){
+  const p = P(); if (!p || p.awarded[key]) return false;
+  p.awarded[key] = 1;
+  const before = levelOf(p.xp);
+  p.xp += xp;
+  toast(`+${xp} XP · ${label}`, 'xp');
+  const after = levelOf(p.xp);
+  if (after > before) setTimeout(() => modal(LEVELS[after].icon, `레벨 업! ${LEVELS[after].name}`, `경험치 ${p.xp} XP 달성. 다음 퀘스트도 힘차게!`), 500);
+  save(); updateChip(); return true;
+}
+function giveBadge(id){
+  const p = P(); if (!p || p.badges.includes(id)) return;
+  p.badges.push(id); save();
+  const b = BADGES[id];
+  setTimeout(() => { toast(`${b.e} 배지 획득: ${b.n}`, 'badge'); confetti(); }, 300);
+}
+
+/* =========================================================
+   블록(활동) 정의
+   단계별 블록 목록: [ {id, type, title, xp, opt} ]
+   ========================================================= */
+function blocksFor(t, s){
+  const id = n => `${t.id}-${s}-${n}`;
+  if (s === 0) return [
+    {id:id('read'),  type:'passage', title:'읽기 자료', xp:10},
+    {id:id('words'), type:'words',   title:'핵심 낱말 카드 맞히기', xp:20},
+    {id:id('sort'),  type:'quiz',    title:'사실 · 의견 · 광고 구분하기', xp:20, shared:SENT_OPTS,
+      items:t.sorts.map(([q,a,ex]) => ({q, a:SENT_OPTS.indexOf(a), ex}))},
+    {id:id('sum'),   type:'summary', title:'요약하고 질문 만들기', xp:25},
+  ];
+  if (s === 1) return t.explore.map((b,i) => ({...b, id:id('x'+i)}));
+  if (s === 2) return [
+    {id:id('motion'), type:'motion',   title:'논제 확인과 나의 첫 입장', xp:10},
+    {id:id('arg'),    type:'argument', title:'나의 논증 카드', xp:30},
+    {id:id('pair'),   type:'pair',     title:'짝 대화: 요약 → 근거 → 다른 가능성', xp:30},
+    {id:id('timer'),  type:'timer',    title:'모둠 찬반 토론 타이머', xp:0, opt:true},
+    {id:id('reflect'),type:'reflect',  title:'생각의 변화 기록', xp:40},
+  ];
+  return [
+    {id:id('outline'), type:'outline',  title:'개요 짜기', xp:20},
+    {id:id('draft'),   type:'draft',    title:'초고 쓰기와 고쳐쓰기', xp:50},
+    {id:id('fb'),      type:'feedback', title:'동료 피드백과 고쳐쓰기 계획', xp:30},
+  ];
+}
+const isDone = bid => !!P().blocks[bid];
+const stageDone = (tid, s) => !!P().stages[`${tid}-${s}`];
+const stageOpen = (tid, s) => s === 0 || DB.settings.unlockAll || stageDone(tid, s - 1);
+
+function completeBlock(b, t){
+  if (isDone(b.id)) return;
+  P().blocks[b.id] = Date.now();
+  if (b.xp) award('b:' + b.id, b.xp, b.title);
+  // 배지 조건
+  if (b.type === 'factcheck') giveBadge('factcheck');
+  if (b.type === 'chart') giveBadge('data');
+  if (b.type === 'mock') giveBadge('detective');
+  if (b.type === 'questions') giveBadge('asker');
+  if (b.type === 'reflect') giveBadge('open');
+  if (b.type === 'draft') giveBadge('writer');
+  const a = P().ans[b.id];
+  if (b.type === 'quiz' && a && !a.miss) { award('perfect:' + b.id, 10, '실수 없이 통과 보너스'); giveBadge('perfect'); }
+  save(); render();
+}
+
+/* =========================================================
+   화면 상태·라우팅
+   ========================================================= */
+let view = {name:'home', tid:null, s:0};
+function go(name, tid = null, s = 0){ view = {name, tid, s}; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+function render(){
+  renderNav(); updateChip();
+  const app = $('#app');
+  if (!DB.current || !P()) { app.innerHTML = vSetup(); return; }
+  if (view.name === 'quest') app.innerHTML = vQuest();
+  else if (view.name === 'teacher') app.innerHTML = vTeacher();
+  else if (view.name === 'portfolio') app.innerHTML = vPortfolio();
+  else if (view.name === 'library') app.innerHTML = vLibrary();
+  else app.innerHTML = vHome();
+  afterRender();
+}
+function renderNav(){
+  const items = [['home','🗺️ 탐험 지도'],['portfolio','📒 포트폴리오'],['library','📚 자료실'],['teacher','🧑‍🏫 교사 도구']];
+  $('#nav').innerHTML = DB.current ? items.map(([v,l]) => `<button data-act="nav" data-v="${v}" class="${view.name===v||(v==='home'&&view.name==='quest')?'on':''}">${l}</button>`).join('') : '';
+}
+function updateChip(){
+  const c = $('#chip'); const p = P();
+  if (!p) { c.hidden = true; return; }
+  const L = levelOf(p.xp), cur = LEVELS[L], nxt = LEVELS[L+1];
+  const pct = nxt ? Math.round((p.xp - cur.xp) / (nxt.xp - cur.xp) * 100) : 100;
+  c.hidden = false;
+  c.innerHTML = `<span class="lv">Lv.${L+1}</span><span>${esc(p.name)}</span><span class="mini"><i style="width:${pct}%"></i></span><span>${p.xp} XP</span>`;
+}
+
+/* ---------------- 시작 화면 ---------------- */
+function vSetup(){
+  const names = Object.keys(DB.profiles);
+  return `
+  <div class="card" style="max-width:560px;margin:30px auto;text-align:center">
+    <div style="font-size:64px">🧭</div>
+    <h1 style="margin:6px 0">시사 탐험대에 온 걸 환영해요!</h1>
+    <p class="muted">시사 이슈를 <b>읽고</b>, 근거를 <b>탐구</b>하고, 친구와 <b>토론</b>하고, 생활 속 대안을 <b>글로 제안</b>하는 국어 퀘스트입니다.</p>
+    <div style="text-align:left">
+      <label class="f">탐험가 이름(이름 또는 별명)</label>
+      <input type="text" id="su-name" maxlength="20" placeholder="예: 2반 김하늘">
+      <label class="f">학년</label>
+      <select id="su-grade"><option value="1">중학교 1학년</option><option value="2" selected>중학교 2학년</option><option value="3">중학교 3학년</option></select>
+      <label class="f">모둠 (선택)</label>
+      <input type="text" id="su-team" maxlength="20" placeholder="예: 3모둠">
+      <p class="faint">입력한 내용은 이 기기의 브라우저에만 저장되며 어디에도 전송되지 않아요.</p>
+      <button class="btn go" style="width:100%;margin-top:8px" data-act="start">탐험 시작하기 🚀</button>
+    </div>
+    ${names.length ? `<hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><p class="muted" style="font-weight:700">이어서 하기</p>
+      <div class="plist" style="justify-content:center">${names.map(n => `<button data-act="switch" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* ---------------- 홈 (탐험 지도) ---------------- */
+function vHome(){
+  const p = P(), L = levelOf(p.xp), cur = LEVELS[L], nxt = LEVELS[L+1];
+  const pct = nxt ? Math.round((p.xp - cur.xp) / (nxt.xp - cur.xp) * 100) : 100;
+  const total = TOPICS.length * 4, done = Object.keys(p.stages).length;
+  const names = Object.keys(DB.profiles);
+  return `
+  <div class="hero">
+    <div class="card">
+      <span class="pill">${GRADE[p.grade].label}${p.team ? ' · ' + esc(p.team) : ''}</span>
+      <h1>${cur.icon} ${esc(p.name)} 탐험가님</h1>
+      <div class="row" style="justify-content:space-between"><b>Lv.${L+1} ${cur.name}</b><span class="muted">${nxt ? `다음 레벨 ‘${nxt.name}’까지 ${nxt.xp - p.xp} XP` : '최고 레벨 달성!'}</span></div>
+      <div class="xpbar"><i style="width:${pct}%"></i></div>
+      <div class="row" style="justify-content:space-between"><span class="faint">총 ${p.xp} XP</span><span class="faint">완료한 단계 ${done} / ${total}</span></div>
+      <p class="muted" style="margin:12px 0 0;font-size:14px">💡 점수는 찬반 <b>입장</b>이 아니라, 출처를 확인하고 반론을 검토하며 생각을 발전시킨 <b>과정</b>에 주어져요.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 10px">🏅 배지 보관함 <span class="faint">(${p.badges.length}/${Object.keys(BADGES).length})</span></h3>
+      <div class="badges">${Object.entries(BADGES).map(([k,b]) => `<div class="bd ${p.badges.includes(k)?'got':''}" title="${esc(b.d)}"><span class="e">${b.e}</span>${b.n}</div>`).join('')}</div>
+    </div>
+  </div>
+
+  <h2 style="margin:28px 0 6px">🗺️ 퀘스트 지도</h2>
+  <p class="muted" style="margin:0 0 14px">각 퀘스트는 <b>읽기 → 탐구 → 토론 → 쓰기</b> 4단계(4차시)로 진행돼요. 처음이라면 학생 경험을 끌어내기 쉬운 <b>‘숏폼 뉴스’</b>부터 시작하세요.</p>
+  <div class="grid g3">
+  ${TOPICS.map(t => {
+    const nd = [0,1,2,3].filter(s => stageDone(t.id, s)).length;
+    return `<div class="card quest" style="--tc:${t.color}">
+      <span class="pill rec" style="background:${t.color};color:#fff">추천 ${t.order}번</span>
+      <div class="ico">${t.icon}</div>
+      <h3>${t.title}</h3>
+      <p class="muted" style="margin:0 0 8px;font-size:14px">${t.question}</p>
+      <div class="tags">${t.subjects.map(x => `<span class="tag">${x}</span>`).join('')}</div>
+      <div class="nodes">${STAGES.map((st,s) => {
+        const cls = stageDone(t.id,s) ? 'done' : stageOpen(t.id,s) ? 'open' : 'lock';
+        return (s ? `<div class="link ${stageDone(t.id,s-1)?'done':''}"></div>` : '') +
+          `<div class="node ${cls}"><div class="c">${cls==='done'?'✔':cls==='lock'?'🔒':st.icon}</div>${st.n}</div>`;
+      }).join('')}</div>
+      <div class="row" style="justify-content:space-between">
+        <span class="faint">🎁 결과물: ${t.product}</span>
+        <button class="btn sm" style="background:${t.color};box-shadow:none" data-act="open" data-t="${t.id}">${nd===4?'다시 보기':nd?'이어 하기':'출발!'} →</button>
+      </div>
+    </div>`;}).join('')}
+  </div>
+
+  <div class="card noprint" style="margin-top:24px">
+    <div class="row" style="justify-content:space-between">
+      <div><b>탐험가 정보</b> <span class="faint">학년을 바꾸면 글쓰기 분량과 활동 난이도가 함께 바뀌어요.</span></div>
+      <div class="row">
+        <select id="grade-sel" style="width:auto">${Object.entries(GRADE).map(([g,v]) => `<option value="${g}" ${p.grade===g?'selected':''}>${v.label}</option>`).join('')}</select>
+        <button class="btn sm alt" data-act="logout">다른 탐험가로 시작</button>
+      </div>
+    </div>
+    ${names.length > 1 ? `<div class="plist" style="margin-top:10px">${names.map(n => `<button data-act="switch" data-n="${esc(n)}" class="${n===DB.current?'on':''}">${esc(n)}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* ---------------- 퀘스트 화면 ---------------- */
+function vQuest(){
+  const t = TOPIC(view.tid), s = view.s, st = STAGES[s];
+  const bl = blocksFor(t, s);
+  const req = bl.filter(b => !b.opt), nDone = req.filter(b => isDone(b.id)).length;
+  const sd = stageDone(t.id, s);
+  return `
+  <div style="--tc:${t.color}">
+    <div class="qhead">
+      <button class="btn sm ghost noprint" style="color:#fff;border-color:rgba(255,255,255,.5)" data-act="nav" data-v="home">← 지도</button>
+      <h2>${t.icon} ${t.title}</h2>
+      <div class="tags">${t.subjects.map(x => `<span class="tag" style="background:rgba(255,255,255,.2);color:#fff">${x}</span>`).join('')}</div>
+      <div class="q">❓ 핵심 질문: ${t.question}</div>
+    </div>
+    <div class="stagetabs">${STAGES.map((x,i) => {
+      const cls = [i===s?'on':'', stageDone(t.id,i)?'done':'', stageOpen(t.id,i)?'':'lock'].join(' ');
+      return `<button class="stab ${cls}" data-act="stage" data-s="${i}">${stageDone(t.id,i)?'✅':stageOpen(t.id,i)?x.icon:'🔒'} ${x.n}<small>${x.les} · ${x.rec}</small></button>`;
+    }).join('')}</div>
+    ${!stageOpen(t.id, s) ? `<div class="card" style="text-align:center"><div style="font-size:50px">🔒</div><p>이전 단계(${STAGES[s-1].n})를 먼저 완료하면 열려요.</p><button class="btn" data-act="stage" data-s="${s-1}">${STAGES[s-1].n} 단계로 가기</button></div>` : `
+    <div class="goalbox"><span style="font-size:22px">🎯</span><div><b>학습 목표</b><br>${t.goal}${s===1?`<table class="t" style="margin-top:8px"><tr><th>교과</th><th>연결할 내용</th><th>학생 활동</th></tr>${t.subjLinks.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`:''}</div></div>
+    ${bl.map(b => blockShell(b, t)).join('')}
+    <div class="stagefoot noprint">
+      <div><b>${st.icon} ${st.n} 단계 진행도</b> <span class="muted">${nDone} / ${req.length} 활동 완료</span>
+        <div class="gauge ${nDone===req.length?'ok':''}" style="width:220px;margin-top:6px"><i style="width:${req.length?nDone/req.length*100:0}%"></i></div></div>
+      ${sd ? (s < 3 ? `<button class="btn go" data-act="stage" data-s="${s+1}">다음 단계: ${STAGES[s+1].n} →</button>` : `<button class="btn go" data-act="nav" data-v="portfolio">📒 포트폴리오 보기</button>`)
+           : `<button class="btn warm" data-act="stage-done" ${nDone<req.length?'disabled':''}>🏁 ${st.n} 단계 완료 (+30 XP)</button>`}
+    </div>`}
+  </div>`;
+}
+function blockShell(b, t){
+  const d = isDone(b.id);
+  return `<section class="block ${d?'done':''}" id="${b.id}">
+    <div class="bh"><h3>${d?'✅':'⬜'} ${b.title}</h3>${b.xp?`<span class="xptag">${d?'획득 ':''}+${b.xp} XP</span>`:'<span class="xptag" style="background:#EEE;color:#777">선택 활동</span>'}</div>
+    ${BLOCK[b.type](b, t)}
+  </section>`;
+}
+const field = (k, label, ph = '', rows = 0, extra = '') => `
+  ${label ? `<label class="f">${label}</label>` : ''}
+  ${rows ? `<textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}" ${extra}>${esc(I(k))}</textarea>`
+         : `<input type="text" data-k="${k}" placeholder="${esc(ph)}" value="${esc(I(k))}" ${extra}>`}`;
+const doneBtn = (b, label = '활동 완료하기') => isDone(b.id) ? '' : `<div style="text-align:right;margin-top:10px"><button class="btn sm go" data-act="check" data-b="${b.id}">${label} ✔</button></div>`;
+
+/* ---------------- 블록 렌더러 ---------------- */
+const BLOCK = {
+  passage(b, t){
+    return `<div class="passage"><h4>📰 ${t.passage.title}</h4>${t.passage.paras.map(x => `<p>${x}</p>`).join('')}</div>
+      <p class="faint">※ 수업용으로 재구성한 읽기 자료입니다. 형광펜 표시는 핵심 낱말이에요.</p>
+      ${isDone(b.id) ? '' : `<div style="text-align:right"><button class="btn sm go" data-act="read" data-b="${b.id}">끝까지 읽었어요 👀</button></div>`}`;
+  },
+  words(b, t){
+    const a = P().ans[b.id] || {};
+    const order = shuffleSeed(t.words.map((_,i) => i), t.id.length + 7);
+    return `<p class="muted" style="margin-top:0">낱말에 알맞은 뜻을 고르세요.</p>
+      ${t.words.map(([w],i) => `<div class="item"><div class="row"><b style="min-width:90px">🃏 ${w}</b>
+        <select data-word="${i}" style="flex:1" ${a.ok?'disabled':''}><option value="">— 뜻을 고르세요 —</option>
+        ${order.map(j => `<option value="${j}" ${String(a.pick?.[i])===String(j)?'selected':''}>${t.words[j][1]}</option>`).join('')}</select>
+        ${a.checked ? (String(a.pick?.[i])===String(i) ? '✅' : '❌') : ''}</div></div>`).join('')}
+      ${a.ok ? '<div class="explain">모든 낱말 카드를 맞혔어요! 🎉</div>' : `<div style="text-align:right;margin-top:8px"><button class="btn sm" data-act="words" data-b="${b.id}">정답 확인</button></div>`}`;
+  },
+  quiz(b){
+    const a = P().ans[b.id] || {};
+    return (b.shared ? `<p class="muted" style="margin-top:0">각 문장을 알맞게 분류하세요. 틀려도 다시 고를 수 있어요.</p>` : '') +
+      b.items.map((it,i) => {
+        const opts = it.o || b.shared, got = a['r'+i], wr = a['w'+i];
+        return `<div class="item"><div class="t">${i+1}. ${it.q}</div>
+          <div class="opts ${it.o?'col':''}">${opts.map((o,j) => `<button class="opt ${got!==undefined&&j===it.a?'right':''} ${got===undefined&&wr===j?'wrong':''}" data-act="choose" data-b="${b.id}" data-i="${i}" data-o="${j}">${o}</button>`).join('')}</div>
+          ${got!==undefined ? `<div class="explain">⭕ ${it.ex}</div>` : wr!==undefined ? `<div class="explain no">다시 생각해 보세요. 💭</div>` : ''}
+        </div>`;}).join('') +
+      (a.miss !== undefined && isDone(b.id) ? `<p class="faint">실수 ${a.miss}회</p>` : '');
+  },
+  summary(b, t){
+    return `${field(t.id+'.summary','✏️ 요약문 (3~4문장)', '글의 중심 내용을 내 말로 정리해 보세요. (30자 이상)', 4)}
+      ${field(t.id+'.myq','❓ 궁금한 질문', '예: 원자료를 찾을 수 없으면 어떻게 판단해야 할까?')}
+      ${field(t.id+'.exp','🙋 관련된 나의 경험 (선택)', '이 주제와 관련해 겪은 일을 적어 보세요.', 2)}
+      ${doneBtn(b)}`;
+  },
+  mock(b, t){
+    const a = P().ans[b.id] || {};
+    const steps = [
+      {q:'1단계 · 작성자 확인: 누가 만든 영상인지 알아보려면 무엇을 가장 먼저 볼까?', o:['조회 수와 ‘좋아요’ 수','계정의 운영 주체·소개 글과 그동안 올린 게시물','배경 음악'], a:1,
+        ex:'건강 정보를 내세우지만 실제로는 음료 판매 링크를 올리는 계정일 수 있어요. 운영 주체와 목적을 먼저 확인해요.'},
+      {q:'2단계 · 원자료 찾기: ‘과학자도 인정’이라는 말을 확인하려면?', o:['댓글에서 믿는다는 사람이 많은지 본다.','어떤 과학자가, 어떤 연구에서, 무엇을 말했는지 원자료를 찾아 읽는다.','영상을 한 번 더 본다.'], a:1,
+        ex:'‘전문가도 인정’이라는 말만으로는 근거가 될 수 없어요. 누가, 어디서 말했는지가 드러나야 해요.'},
+      {q:'3단계 · 교차 확인: 아래 자료 A, B, C는 독립된 근거가 몇 개일까?', o:['3개','사실상 1개 (모두 같은 보도자료에서 나옴)','0개'], a:1,
+        ex:'B는 A의 문장을 그대로 옮겼고, C는 B를 공유했어요. 출처가 하나이므로 근거도 하나예요. 게다가 A는 음료를 파는 회사의 자료라는 이해관계도 있어요.'},
+      {q:'4단계 · 판단과 행동: 이 영상에 대해 가장 책임 있는 행동은?', o:['재미있으니 일단 단체방에 공유한다.','근거가 확인되지 않았으므로 공유를 보류하고, 필요하면 D 같은 자료를 함께 알린다.','거짓이라고 단정하고 만든 사람을 비난한다.'], a:1,
+        ex:'근거가 부족한 정보는 공유를 보류해요. 단정이나 비난보다, 확인된 자료를 함께 알리는 것이 책임 있는 전달이에요.'},
+    ];
+    return `<div class="mock"><div class="meta">▶ @건강꿀팁_TV · 조회수 120만 · 좋아요 8.4만</div>
+        <div class="scr">이 음료 하루 한 병이면<br>키 5cm 쑥!😱<br><span style="font-size:15px">과학자도 인정한 비밀</span></div>
+        <div class="meta">#충격 #키크는법 #레전드 &nbsp;🔗 프로필 링크에서 구매</div></div>
+      <p class="faint" style="text-align:center">※ 수업을 위해 만든 가상의 영상입니다.</p>
+      <div class="srcs">
+        <div class="src"><b>A. ○○음료 회사 보도자료</b>“성장기 청소년을 위한 영양 음료 출시… 키 성장에 도움”</div>
+        <div class="src"><b>B. 인터넷 뉴스 기사</b>A의 문장을 거의 그대로 옮겨 실음 (기자 취재 내용 없음)</div>
+        <div class="src"><b>C. 개인 블로그</b>B 기사 링크를 공유하며 “과학적으로 증명됨!”</div>
+        <div class="src"><b>D. 대학 연구팀의 연구 요약</b>“키 성장에는 유전, 수면, 균형 잡힌 영양, 운동 등 여러 요인이 함께 작용하며, 특정 음료만으로 키가 큰다는 근거는 확인되지 않았다.”</div>
+      </div>
+      ${steps.map((it,i) => {
+        const got = a['r'+i], wr = a['w'+i];
+        const prevOk = i === 0 || a['r'+(i-1)] !== undefined;
+        if (!prevOk) return `<div class="item" style="opacity:.5">🔒 ${i+1}단계는 앞 단계를 해결하면 열려요.</div>`;
+        return `<div class="item"><div class="t">${it.q}</div><div class="opts col">${it.o.map((o,j) => `<button class="opt ${got!==undefined&&j===it.a?'right':''} ${got===undefined&&wr===j?'wrong':''}" data-act="mock" data-b="${b.id}" data-i="${i}" data-o="${j}">${o}</button>`).join('')}</div>
+        ${got!==undefined ? `<div class="explain">⭕ ${it.ex}</div>` : wr!==undefined ? `<div class="explain no">다시 생각해 보세요. 💭</div>` : ''}</div>`;
+      }).join('')}`;
+  },
+  evidence(b, t){
+    const n = +I(t.id+'.evN') || 2;
+    const k = (i,f) => `${t.id}.ev${i}.${f}`;
+    return `<p class="muted" style="margin-top:0">이 주제와 관련해 실제로 찾은 자료(뉴스, 공식 자료, 영상 등)를 기록하세요. 최소 2개를 채우면 완료할 수 있어요.</p>
+      <div style="overflow-x:auto"><table class="t"><tr><th>자료 이름</th><th>작성자·기관</th><th>발행일</th><th>원자료인가?</th><th>믿을 만한 정도</th><th>확인한 내용·메모</th></tr>
+      ${Array.from({length:n}, (_,i) => `<tr>
+        <td><input type="text" data-k="${k(i,'name')}" value="${esc(I(k(i,'name')))}"></td>
+        <td><input type="text" data-k="${k(i,'src')}" value="${esc(I(k(i,'src')))}"></td>
+        <td><input type="text" data-k="${k(i,'date')}" value="${esc(I(k(i,'date')))}" placeholder="2026.12.1"></td>
+        <td><select data-k="${k(i,'orig')}">${['','원자료','옮긴 자료','모름'].map(o => `<option ${I(k(i,'orig'))===o?'selected':''}>${o}</option>`).join('')}</select></td>
+        <td><select data-k="${k(i,'trust')}">${['','★★★ 높음','★★ 보통','★ 낮음'].map(o => `<option ${I(k(i,'trust'))===o?'selected':''}>${o}</option>`).join('')}</select></td>
+        <td><input type="text" data-k="${k(i,'memo')}" value="${esc(I(k(i,'memo')))}"></td></tr>`).join('')}
+      </table></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn sm alt" data-act="addrow" data-t="${t.id}">+ 줄 추가</button>${doneBtn(b)}</div>`;
+  },
+  scope(b){
+    const a = P().ans[b.id] || {};
+    return `<p class="muted" style="margin-top:0">수행평가를 준비할 때, 각 도움을 어디까지 받아도 될까요? <b>정답은 없어요.</b> 고른 뒤 ‘생각해 볼 점’을 읽고 모둠과 의견을 나눠 보세요.</p>
+      ${SCOPE_ITEMS.map(([q,tip],i) => `<div class="item"><div class="t">🃏 ${q}</div>
+        <div class="opts">${SCOPE_CATS.map((c,j) => `<button class="opt ${a[i]===j?'pick':''}" data-act="scope" data-b="${b.id}" data-i="${i}" data-o="${j}">${c}</button>`).join('')}</div>
+        ${a[i]!==undefined ? `<div class="explain info">💭 생각해 볼 점: ${tip}</div>` : ''}</div>`).join('')}
+      ${field(b.id+'.why','📝 모둠 친구와 의견이 가장 달랐던 카드와 그 까닭', '', 2)}
+      ${doneBtn(b)}`;
+  },
+  factcheck(b){
+    const a = P().ans[b.id] || {flags:[]};
+    const ok = isDone(b.id);
+    return `<p class="muted" style="margin-top:0">아래는 AI가 했다고 가정한 답변이에요. <b>사실과 다른 문장을 눌러 표시</b>한 뒤 ‘원자료와 비교하기’를 누르세요. (틀린 문장은 2개)</p>
+      <div class="aibox"><div class="who">🤖 AI 도우미의 답변</div>
+        ${FACT_SENTS.map((s,i) => `<span class="sent ${ok && s.wrong ? 'fixed' : a.flags.includes(i) ? 'flag' : ''}" data-act="flag" data-b="${b.id}" data-i="${i}">${s.t}</span> `).join('')}
+      </div>
+      ${a.msg ? `<div class="explain ${ok?'':'no'}">${a.msg}</div>` : ''}
+      ${ok ? `<div class="item"><b>📚 원자료로 확인한 내용</b><ul style="margin:6px 0">${FACT_SENTS.filter(s => s.wrong).map(s => `<li><s>${s.t}</s><br>→ ${s.fix}</li>`).join('')}</ul>
+        <span class="faint">원자료 확인처: <a href="https://www.hangeul.go.kr" target="_blank" rel="noopener">국립한글박물관</a>, <a href="https://encykorea.aks.ac.kr" target="_blank" rel="noopener">한국민족문화대백과사전</a> ‘훈민정음’ 항목, 중학교 국어 교과서</span></div>
+        ${field(b.id+'.lesson','📝 이 활동으로 알게 된 AI 활용 시 주의점', '', 2)}`
+      : `<div style="text-align:right;margin-top:8px"><button class="btn sm" data-act="fccheck" data-b="${b.id}">원자료와 비교하기 🔍</button></div>`}`;
+  },
+  chart(b, t){
+    const n = 6;
+    const k = (i,f) => `${t.id}.c${i}.${f}`;
+    return `<p class="muted" style="margin-top:0">같은 날, 같은 시각, 같은 높이에서 공간별 온도를 측정해 기록하세요. 4곳 이상 입력하면 그래프가 완성돼요.</p>
+      <div class="row">${field(t.id+'.cdate','측정 날짜·시각', '예: 7월 10일 오후 1시', 0, 'style="max-width:260px"')}
+        <div>${field(t.id+'.ctool','측정 도구', '예: 디지털 온도계', 0, 'style="max-width:220px"')}</div></div>
+      <div style="overflow-x:auto;margin-top:10px"><table class="t"><tr><th>공간</th><th>온도(℃)</th><th>햇빛·그늘·환기 등 특징</th></tr>
+        ${Array.from({length:n}, (_,i) => `<tr><td><input type="text" data-k="${k(i,'s')}" data-live="chart" value="${esc(I(k(i,'s')))}" placeholder="공간 ${i+1}"></td>
+          <td style="width:110px"><input type="number" step="0.1" data-k="${k(i,'v')}" data-live="chart" value="${esc(I(k(i,'v')))}"></td>
+          <td><input type="text" data-k="${k(i,'n')}" value="${esc(I(k(i,'n')))}"></td></tr>`).join('')}
+      </table></div>
+      <div class="row" style="margin:8px 0"><button class="btn sm alt" data-act="sample" data-t="${t.id}">🧪 연습용 가상 자료 불러오기</button><span class="faint">실제 측정값이 있으면 그것을 쓰세요.</span></div>
+      <div id="chart-${t.id}">${chartSVG(t)}</div>
+      <div class="note">⚠️ 하루 한 번의 측정으로는 ‘우리 지역 기후가 변했다’고 말할 수 없어요. 이 결과는 ‘그날 그 시각의 공간별 차이’를 보여 줄 뿐이에요.</div>
+      ${field(t.id+'.interpret','📝 그래프 해석: 어느 공간이 왜 더웠을까? (과학적 원인과 함께)', '', 3)}
+      ${doneBtn(b)}`;
+  },
+  questions(b, t){
+    return b.qs.map((q,i) => field(`${b.id}.q${i}`, `❓ ${i+1}. ${q}`, '근거를 들어 2문장 이상 써 보세요.', 3)).join('') + doneBtn(b);
+  },
+  motion(b, t){
+    return `<div class="motion">“${t.motion}”</div>
+      <div class="procon" style="margin-top:12px">
+        <div class="pro"><b>🔵 찬성 측이 검토할 점</b><ul style="margin:6px 0 0;padding-left:18px">${t.pro.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="con"><b>🔴 반대 측이 검토할 점</b><ul style="margin:6px 0 0;padding-left:18px">${t.con.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <label class="f">🧭 토론 전, 나의 첫 입장은?</label>${stanceBtns(t.id+'.st1')}
+      ${doneBtn(b, '첫 입장 기록')}`;
+  },
+  argument(b, t){
+    const g = P().grade;
+    return `<p class="muted" style="margin-top:0">찬반 중 한쪽을 맡아 논증을 준비하세요. (토론에서 맡는 입장은 실제 내 생각과 달라도 괜찮아요.)</p>
+      <label class="f">맡은 입장</label><select data-k="${t.id}.side"><option value="">— 선택 —</option>${['찬성','반대'].map(x => `<option ${I(t.id+'.side')===x?'selected':''}>${x}</option>`).join('')}</select>
+      ${field(t.id+'.claim','📌 주장', '나는 ~해야 한다고 생각한다.')}
+      ${field(t.id+'.r1','🧱 근거 1', '왜냐하면 ~ 때문이다. (자료·경험·예시)', 2)}
+      ${field(t.id+'.r2','🧱 근거 2 ' + (g==='1'?'(선택)':''), '또한 ~', 2)}
+      ${field(t.id+'.counter','🛡️ 예상되는 반론', '상대는 ~라고 말할 수 있다.', 2)}
+      ${field(t.id+'.reply','⚔️ 반론에 대한 나의 답', '하지만 ~', 2)}
+      ${g==='3' ? field(t.id+'.limit','🔎 (중3) 내 근거 자료의 한계', '내가 든 자료는 ~라는 점에서 한계가 있다.', 2) : ''}
+      ${doneBtn(b, '논증 카드 완성')}`;
+  },
+  pair(b, t){
+    const st = [
+      ['상대의 생각을 요약하기','“네 말은 ~라는 거지?”','짝의 주장을 내 말로 요약해 적어요.'],
+      ['근거 묻기','“그렇게 생각하는 근거는 뭐야?”','내가 한 질문과 짝의 답을 적어요.'],
+      ['다른 가능성 질문하기','“만약 ~라면 어떻게 될까?”','짝의 생각에 던진 ‘다른 가능성’ 질문과 답을 적어요.'],
+    ];
+    return `<p class="muted" style="margin-top:0">짝과 번갈아 가며 세 단계로 대화하세요. 이기려는 대화가 아니라 <b>서로의 생각을 깊게 하는</b> 대화예요.</p>
+      ${field(t.id+'.partner','👥 짝 이름', '')}
+      ${st.map(([h,s,ph],i) => `<div class="item"><span class="stepnum">${i+1}</span><b>${h}</b><div class="starter">💬 말문 열기: ${s}</div>${field(`${t.id}.p${i}`,'',ph,2)}</div>`).join('')}
+      ${doneBtn(b, '짝 대화 기록 완료')}`;
+  },
+  timer(){ return timerHTML(true); },
+  reflect(b, t){
+    return `<p class="muted" style="margin-top:0">토론을 승패로 끝내지 말고, 내 생각이 어떻게 달라졌는지 기록해요. 입장이 그대로여도 괜찮아요. <b>생각한 과정</b>이 중요해요.</p>
+      <label class="f">🧭 토론 후, 나의 입장은?</label>${stanceBtns(t.id+'.st2')}
+      <div class="faint">토론 전: ${STANCE[I(t.id+'.st1')] ?? '기록 없음'}</div>
+      ${field(t.id+'.change','🌱 생각의 변화: 무엇이 바뀌었거나, 왜 그대로인가요?', '처음에는 ~라고 생각했는데, ~을 듣고 ~', 3)}
+      ${field(t.id+'.accept','🤝 어떤 조건이라면 상대의 의견을 받아들일 수 있나요?', '만약 ~한다면 상대의 의견도 받아들일 수 있다.', 2)}
+      ${field(t.id+'.alt','🛠️ 토론 후 조정한 대안 (허용 범위·조건 등)', '', 2)}
+      ${doneBtn(b, '성찰 기록 완료')}`;
+  },
+  outline(b, t){
+    const g = GRADE[P().grade];
+    return `<div class="goalbox" style="margin:0 0 10px"><span style="font-size:22px">📝</span><div><b>「${t.writing.title}」</b> ${t.writing.kind} 쓰기 · ${g.label} 목표 <b>${g.min}~${g.max}자</b><br><span class="muted">${g.hint}</span></div></div>
+      <b>꼭 들어가야 할 내용</b><ul style="margin:4px 0">${elementsFor(t).map(e => `<li>${e}</li>`).join('')}</ul>
+      ${t.writing.outline.map((o,i) => field(`${t.id}.o${i}`, o, '핵심 내용을 짧게 메모해요.', 3)).join('')}
+      ${doneBtn(b, '개요 완성')}`;
+  },
+  draft(b, t){
+    const g = P().grade;
+    return `${g==='1' ? `<div class="frame"><b>🧩 문장 틀 (중1)</b> — 괄호를 채우며 시작해 보세요.<ol style="margin:6px 0 0">${t.writing.frames.map(f => `<li>${f}</li>`).join('')}</ol></div>` : ''}
+      <div class="row" style="justify-content:space-between;margin-top:10px"><b>✍️ 「${t.writing.title}」</b><button class="btn sm alt" data-act="o2d" data-t="${t.id}">⬇ 개요를 초고로 옮기기</button></div>
+      <textarea data-k="${t.id}.draft" data-live="count" rows="14" style="margin-top:6px" placeholder="개요를 바탕으로 글을 써 보세요.">${esc(I(t.id+'.draft'))}</textarea>
+      <div id="cnt-${t.id}">${countHTML(t)}</div>
+      <div class="checks" style="margin-top:8px"><b>✅ 스스로 점검: 다음 내용이 글에 들어 있나요?</b>
+        ${elementsFor(t).map((e,i) => `<label><input type="checkbox" data-k="${t.id}.el${i}" ${I(t.id+'.el'+i)?'checked':''}> ${e}</label>`).join('')}</div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <button class="btn sm ghost" data-act="dl-draft" data-t="${t.id}">💾 글 파일로 저장(.txt)</button>${doneBtn(b, '초고 제출')}</div>`;
+  },
+  feedback(b, t){
+    const crit = ['자료 이해','근거의 적절성','질문·경청','글의 논리와 대안'];
+    return `<p class="muted" style="margin-top:0">짝이 내 글을 읽고 별점과 의견을 남겨 줘요. (기기를 짝에게 건네주세요.)</p>
+      ${field(t.id+'.fbby','👤 피드백한 친구', '')}
+      ${crit.map((c,i) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><b>${c}</b><div class="stars">${[1,2,3].map(n => `<button data-act="star" data-k="${t.id}.fb${i}" data-n="${n}" class="${+I(t.id+'.fb'+i)>=n?'on':''}">⭐</button>`).join('')}</div></div>`).join('')}
+      ${field(t.id+'.praise','👍 칭찬할 점', '', 2)}
+      ${field(t.id+'.suggest','💡 고치면 더 좋아질 점', '', 2)}
+      ${field(t.id+'.revise','🔁 (글쓴이) 피드백을 받고 고쳐 쓴 내용', '어느 부분을 어떻게 고쳤나요?', 2)}
+      ${doneBtn(b, '피드백·고쳐쓰기 완료')}`;
+  },
+};
+
+const STANCE = {'-2':'강한 반대','-1':'반대에 가까움','0':'아직 모르겠음','1':'찬성에 가까움','2':'강한 찬성'};
+const stanceBtns = k => `<div class="stance">${Object.entries(STANCE).sort((a,b)=>a[0]-b[0]).map(([v,l]) => `<button data-act="stance" data-k="${k}" data-v="${v}" class="${I(k)===v?'on':''}">${l}</button>`).join('')}</div>`;
+function elementsFor(t){
+  const g = P().grade, e = [...t.writing.elements];
+  if (g !== '1') e.push('예상되는 반론과 그에 대한 답변');
+  if (g === '3') e.push('자료의 한계 또는 대안을 실행할 때의 조건·부작용');
+  return e;
+}
+function countHTML(t){
+  const g = GRADE[P().grade], v = I(t.id+'.draft');
+  const n = v.replace(/\r?\n/g,'').length, ns = v.replace(/\s/g,'').length;
+  const cls = n > g.max ? 'over' : n >= g.min ? 'ok' : '';
+  const msg = n > g.max ? '목표 분량을 넘었어요. 핵심만 남겨 다듬어 보세요.' : n >= g.min ? '목표 분량 달성! 🎉' : `${g.min - n}자 더 써 보세요.`;
+  return `<div class="gauge ${cls}" style="margin-top:6px"><i style="width:${Math.min(100, n / g.max * 100)}%"></i></div>
+    <div class="counter"><span>${n}자 (공백 포함) · ${ns}자 (공백 제외)</span><span>목표 ${g.min}~${g.max}자 · ${msg}</span></div>`;
+}
+function chartSVG(t){
+  const rows = [];
+  for (let i = 0; i < 6; i++){ const v = parseFloat(I(`${t.id}.c${i}.v`)); if (!isNaN(v)) rows.push({s:I(`${t.id}.c${i}.s`) || `공간 ${i+1}`, v}); }
+  if (!rows.length) return `<div class="item faint" style="text-align:center">📊 온도를 입력하면 여기에 막대그래프가 그려져요.</div>`;
+  const W = 640, H = 280, pad = 44, bw = (W - pad*2) / rows.length;
+  const lo = Math.floor(Math.min(...rows.map(r => r.v)) - 3), hi = Math.ceil(Math.max(...rows.map(r => r.v)) + 1);
+  const y = v => H - 40 - (v - lo) / (hi - lo || 1) * (H - 80);
+  const maxV = Math.max(...rows.map(r => r.v));
+  let ticks = ''; for (let v = lo; v <= hi; v += Math.max(1, Math.round((hi-lo)/5))) ticks += `<line x1="${pad}" x2="${W-pad/2}" y1="${y(v)}" y2="${y(v)}" stroke="#EEE"/><text x="${pad-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#888">${v}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="공간별 온도 막대그래프">
+    ${ticks}<text x="10" y="18" font-size="12" fill="#666" font-weight="700">℃</text>
+    ${rows.map((r,i) => { const x = pad + i*bw + bw*.18, w = bw*.64, top = y(r.v);
+      const c = r.v === maxV ? '#E5484D' : r.v >= 30 ? '#F76B15' : r.v >= 27 ? '#FFB224' : '#3E9BDB';
+      return `<rect x="${x}" y="${top}" width="${w}" height="${H-40-top}" rx="6" fill="${c}"/>
+        <text x="${x+w/2}" y="${top-6}" font-size="13" text-anchor="middle" font-weight="800">${r.v}</text>
+        <text x="${x+w/2}" y="${H-20}" font-size="12" text-anchor="middle" fill="#333">${esc(r.s.slice(0,8))}</text>`; }).join('')}
+    <line x1="${pad}" x2="${W-pad/2}" y1="${H-40}" y2="${H-40}" stroke="#999"/></svg>`;
+}
+function shuffleSeed(arr, seed){ const a = [...arr]; let s = seed; for (let i = a.length - 1; i > 0; i--){ s = (s*9301+49297)%233280; const j = Math.floor(s/233280*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+/* 블록 완료 검사 */
+function validate(b, t){
+  const L = k => len(I(k));
+  switch (b.type){
+    case 'summary': return L(t.id+'.summary') >= 30 && L(t.id+'.myq') >= 5 || '요약문(30자 이상)과 궁금한 질문을 적어 주세요.';
+    case 'evidence': { const n = +I(t.id+'.evN') || 2; let c = 0; for (let i = 0; i < n; i++) if (L(`${t.id}.ev${i}.name`) && L(`${t.id}.ev${i}.src`)) c++; return c >= 2 || '자료 이름과 작성자·기관을 2개 이상 채워 주세요.'; }
+    case 'scope': { const a = P().ans[b.id] || {}; return SCOPE_ITEMS.every((_,i) => a[i] !== undefined) && L(b.id+'.why') >= 10 || '모든 카드를 분류하고, 의견이 달랐던 까닭을 적어 주세요.'; }
+    case 'chart': { let c = 0; for (let i = 0; i < 6; i++) if (!isNaN(parseFloat(I(`${t.id}.c${i}.v`)))) c++; return c >= 4 && L(t.id+'.interpret') >= 20 || '4곳 이상의 온도와 그래프 해석(20자 이상)을 써 주세요.'; }
+    case 'questions': return b.qs.every((_,i) => L(`${b.id}.q${i}`) >= 10) || '세 질문 모두에 10자 이상 답해 주세요.';
+    case 'motion': return I(t.id+'.st1') !== '' || '첫 입장을 골라 주세요.';
+    case 'argument': { const g = P().grade; const need = ['side','claim','r1','counter','reply'].concat(g!=='1'?['r2']:[]).concat(g==='3'?['limit']:[]);
+      return need.every(f => L(`${t.id}.${f}`) >= 2) || '입장, 주장, 근거, 예상 반론, 반론에 대한 답을 모두 채워 주세요.'; }
+    case 'pair': return [0,1,2].every(i => L(`${t.id}.p${i}`) >= 5) || '세 단계 대화를 모두 기록해 주세요.';
+    case 'reflect': return I(t.id+'.st2') !== '' && L(t.id+'.change') >= 15 && L(t.id+'.accept') >= 10 && L(t.id+'.alt') >= 5 || '토론 후 입장, 생각의 변화(15자 이상), 수용 조건, 대안을 채워 주세요.';
+    case 'outline': return [0,1,2].every(i => L(`${t.id}.o${i}`) >= 5) || '개요 세 칸을 모두 메모해 주세요.';
+    case 'draft': { const g = GRADE[P().grade], n = I(t.id+'.draft').replace(/\r?\n/g,'').length;
+      if (n < g.min) return `글이 ${g.min}자 이상이어야 제출할 수 있어요. (현재 ${n}자)`;
+      return elementsFor(t).every((_,i) => I(`${t.id}.el${i}`)) || '스스로 점검 항목을 모두 확인해 주세요.'; }
+    case 'feedback': return [0,1,2,3].every(i => I(`${t.id}.fb${i}`)) && L(t.id+'.praise') >= 3 && L(t.id+'.suggest') >= 3 && L(t.id+'.revise') >= 5 || '별점 4개, 칭찬·제안, 고쳐 쓴 내용을 채워 주세요.';
+    default: return true;
+  }
+}
+
+/* =========================================================
+   이벤트
+   ========================================================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, d = el.dataset;
+  const t = view.tid ? TOPIC(view.tid) : null;
+  const findB = bid => t && blocksFor(t, view.s).find(x => x.id === bid);
+  const A = bid => (P().ans[bid] ||= {});
+
+  switch (act){
+  case 'nav': go(d.v); break;
+  case 'start': {
+    const name = $('#su-name').value.trim(); if (!name) return toast('이름을 입력해 주세요.', 'warn');
+    if (!DB.profiles[name]) DB.profiles[name] = newProfile(name, $('#su-grade').value, $('#su-team').value.trim());
+    DB.current = name; saveNow(); toast(`환영해요, ${name} 탐험가님! 🎒`); go('home'); break; }
+  case 'switch': DB.current = d.n; saveNow(); go('home'); break;
+  case 'logout': DB.current = null; saveNow(); go('home'); break;
+  case 'open': { const s = [0,1,2,3].find(i => !stageDone(d.t, i)); go('quest', d.t, s ?? 0); break; }
+  case 'stage': go('quest', view.tid, +d.s); break;
+  case 'read': completeBlock(findB(d.b), t); break;
+  case 'words': {
+    const b = findB(d.b), a = A(b.id); a.pick = {}; a.checked = 1;
+    $$('#'+b.id+' select[data-word]').forEach(s => a.pick[s.dataset.word] = s.value);
+    const ok = t.words.every((_,i) => String(a.pick[i]) === String(i));
+    if (ok){ a.ok = 1; completeBlock(b, t); } else { a.miss = (a.miss||0) + 1; save(); render(); toast('틀린 카드(❌)를 다시 골라 보세요.', 'warn'); }
+    break; }
+  case 'choose': case 'mock': {
+    const b = findB(d.b), a = A(b.id), i = +d.i, o = +d.o;
+    if (a['r'+i] !== undefined) return;
+    const items = act === 'mock' ? null : b.items;
+    const correct = act === 'mock' ? [1,1,1,1][i] : items[i].a;
+    a.miss ||= 0;
+    if (o === correct){ a['r'+i] = o; delete a['w'+i]; }
+    else { a['w'+i] = o; a.miss++; }
+    save();
+    const n = act === 'mock' ? 4 : items.length;
+    const all = Array.from({length:n}, (_,k) => a['r'+k] !== undefined).every(Boolean);
+    if (all) completeBlock(b, t); else render();
+    break; }
+  case 'scope': { const b = findB(d.b); A(b.id)[+d.i] = +d.o; save(); render(); break; }
+  case 'flag': {
+    const b = findB(d.b); if (isDone(b.id)) return; const a = A(b.id); a.flags ||= [];
+    const i = +d.i; a.flags = a.flags.includes(i) ? a.flags.filter(x => x !== i) : [...a.flags, i]; delete a.msg; save(); render(); break; }
+  case 'fccheck': {
+    const b = findB(d.b), a = A(b.id); a.flags ||= [];
+    const wrongIdx = FACT_SENTS.map((s,i) => s.wrong ? i : -1).filter(i => i >= 0);
+    const hit = a.flags.filter(i => wrongIdx.includes(i)).length, fp = a.flags.length - hit;
+    if (hit === wrongIdx.length && fp === 0){ a.msg = '🎉 정확해요! 틀린 문장 2개를 모두 찾았어요. 아래 원자료 확인 내용을 읽어 보세요.'; completeBlock(b, t); }
+    else { a.msg = `찾은 오류 ${hit}/${wrongIdx.length}개${fp ? `, 사실인데 틀렸다고 표시한 문장 ${fp}개` : ''}. 연도와 글자 수를 교과서와 비교해 보세요.`; save(); render(); }
+    break; }
+  case 'check': {
+    const b = findB(d.b), r = validate(b, t);
+    if (r === true) completeBlock(b, t); else toast(r, 'warn');
+    break; }
+  case 'addrow': { setI(d.t+'.evN', (+I(d.t+'.evN') || 2) + 1); render(); break; }
+  case 'sample': {
+    const S = [['3층 남향 교실',31.2,'오후 햇빛이 강하게 듦'],['1층 북향 교실',27.4,'그늘, 선풍기 가동'],['복도',29.0,'창문 닫힘, 환기 부족'],['체육관',32.5,'지붕이 넓고 환기 약함'],['운동장 그늘',30.1,'나무 그늘'],['급식실 앞',28.3,'출입문 개방']];
+    S.forEach(([s,v,n],i) => { setI(`${d.t}.c${i}.s`, s); setI(`${d.t}.c${i}.v`, String(v)); setI(`${d.t}.c${i}.n`, n); });
+    if (!I(d.t+'.cdate')) setI(d.t+'.cdate', '연습용 가상 자료');
+    toast('연습용 가상 자료를 불러왔어요. 실제 조사값으로 바꿔 보세요.'); render(); break; }
+  case 'stance': { setI(d.k, d.v); render(); break; }
+  case 'star': { setI(d.k, d.n); render(); break; }
+  case 'o2d': {
+    const tt = TOPIC(d.t), cur = I(d.t+'.draft');
+    if (len(cur) && !confirm('초고 칸에 이미 글이 있어요. 개요를 아래에 덧붙일까요?')) return;
+    setI(d.t+'.draft', (cur ? cur + '\n\n' : '') + [0,1,2].map(i => I(`${d.t}.o${i}`)).filter(Boolean).join('\n\n'));
+    render(); break; }
+  case 'dl-draft': { const tt = TOPIC(d.t); download(`${P().name}_${tt.writing.title}.txt`, `「${tt.writing.title}」\n${P().name}\n\n${I(d.t+'.draft')}`); break; }
+  case 'stage-done': {
+    const key = `${t.id}-${view.s}`; if (P().stages[key]) return;
+    const req = blocksFor(t, view.s).filter(b => !b.opt);
+    if (!req.every(b => isDone(b.id))) return toast('아직 끝나지 않은 활동이 있어요.', 'warn');
+    P().stages[key] = Date.now(); award('s:' + key, 30, `${STAGES[view.s].n} 단계 완료`);
+    giveBadge('first');
+    if ([0,1,2,3].every(i => stageDone(t.id, i))) giveBadge(t.id);
+    if (TOPICS.every(x => [0,1,2,3].every(i => stageDone(x.id, i)))) giveBadge('master');
+    save(); confetti();
+    modal(STAGES[view.s].icon, `${STAGES[view.s].n} 단계 클리어!`, view.s < 3 ? `다음은 ‘${STAGES[view.s+1].n}’ 단계예요. 남길 기록: ${STAGES[view.s+1].rec}` : `‘${t.title}’ 퀘스트를 모두 마쳤어요! 포트폴리오에서 결과물을 확인하세요.`);
+    render(); break; }
+  /* 교사 도구 */
+  case 'unlock': DB.settings.unlockAll = !DB.settings.unlockAll; saveNow(); render(); break;
+  case 'team+': DB.teams[+d.i].score += +d.n; saveNow(); render(); if (+d.n > 0) toast(`${DB.teams[+d.i].name} +${d.n}점!`, 'xp'); break;
+  case 'team-add': DB.teams.push({name:`${DB.teams.length+1}모둠`, score:0}); saveNow(); render(); break;
+  case 'team-del': if (confirm(`${DB.teams[+d.i].name}을(를) 삭제할까요?`)) { DB.teams.splice(+d.i,1); saveNow(); render(); } break;
+  case 'team-reset': if (confirm('모든 모둠 점수를 0으로 할까요?')) { DB.teams.forEach(x => x.score = 0); saveNow(); render(); } break;
+  case 'pick': pickName(); break;
+  case 'tm-start': timerStart(); break;
+  case 'tm-pause': timerPause(); break;
+  case 'tm-reset': timerSet(TM.idx); break;
+  case 'tm-next': timerSet(Math.min(TM.idx + 1, TSEQ.length - 1)); break;
+  case 'tm-seq': timerSet(+d.i); break;
+  case 'tm-custom': { const m = parseFloat(prompt('몇 분으로 맞출까요?', '3')); if (m > 0){ timerPause(); TM.left = Math.round(m*60); TM.label = `사용자 설정 ${m}분`; TM.idx = -1; timerPaint(); } break; }
+  case 'wipe': if (confirm('이 기기에 저장된 모든 탐험가 기록과 모둠 점수를 지울까요? 되돌릴 수 없어요.')) { localStorage.removeItem(STORE_KEY); DB = load(); go('home'); } break;
+  case 'del-profile': if (confirm(`‘${d.n}’ 탐험가 기록을 삭제할까요?`)) { delete DB.profiles[d.n]; if (DB.current === d.n) DB.current = null; saveNow(); render(); } break;
+  case 'export': download(`시사탐험대_백업_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(DB, null, 1)); break;
+  case 'import': $('#import-file').click(); break;
+  case 'print': window.print(); break;
+  case 'dl-port': download(`${P().name}_시사탐험대_포트폴리오.txt`, portfolioText()); break;
+  case 'modal-close': $('.modal')?.remove(); break;
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'team-name') return;
+  if (el.dataset.team !== undefined){ DB.teams[+el.dataset.team].name = el.value; save(); return; }
+  if (el.id === 'names'){ DB.names = el.value; save(); return; }
+  const k = el.dataset.k; if (!k || !P()) return;
+  P().inputs[k] = el.type === 'checkbox' ? el.checked : el.value; save();
+  if (el.dataset.live === 'chart'){ const tid = k.split('.')[0]; $('#chart-'+tid).innerHTML = chartSVG(TOPIC(tid)); }
+  if (el.dataset.live === 'count'){ const tid = k.split('.')[0]; $('#cnt-'+tid).innerHTML = countHTML(TOPIC(tid)); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'grade-sel'){ P().grade = el.value; saveNow(); toast(`${GRADE[el.value].label} 난이도로 바꿨어요.`); render(); }
+  if (el.id === 'import-file' && el.files[0]){
+    const r = new FileReader();
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.profiles) throw 0; if (confirm('백업 파일로 현재 기록을 덮어쓸까요?')) { DB = d; saveNow(); go('home'); toast('기록을 불러왔어요.'); } } catch(_){ toast('올바른 백업 파일이 아니에요.', 'warn'); } };
+    r.readAsText(el.files[0]);
+  }
+  if (el.dataset.k && el.tagName === 'SELECT' && P()){ P().inputs[el.dataset.k] = el.value; save(); }
+});
+function afterRender(){}
+
+/* =========================================================
+   토론 타이머 (교사 도구·토론 단계 공용)
+   ========================================================= */
+const TSEQ = [
+  ['찬성 입론',120],['반대 입론',120],['작전 시간',60],['반대 반론',90],['찬성 반론',90],['자유 토론',180],['반대 최종 발언',60],['찬성 최종 발언',60],
+];
+const TM = {idx:0, left:TSEQ[0][1], label:TSEQ[0][0], run:null};
+const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function timerHTML(compact){
+  return `<p class="muted" style="margin-top:0">${compact ? '모둠 토론을 할 때 순서대로 사용하세요. (교사 도구에서 큰 화면으로도 쓸 수 있어요.)' : '찬반 토론 순서에 맞춰 시간을 관리해요. 순서를 누르면 바로 이동해요.'}</p>
+    <div class="seq">${TSEQ.map(([l,s],i) => `<button data-act="tm-seq" data-i="${i}" class="${TM.idx===i?'on':''}">${i+1}. ${l} ${fmt(s)}</button>`).join('')}</div>
+    <div class="tm-label" style="text-align:center;font-weight:800;font-size:18px">${TM.label}</div>
+    <div class="tm ${compact?'small':''} tm-disp">${fmt(TM.left)}</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn go sm" data-act="tm-start">▶ 시작</button><button class="btn sm alt" data-act="tm-pause">⏸ 멈춤</button>
+      <button class="btn sm alt" data-act="tm-reset">↺ 다시</button><button class="btn sm warm" data-act="tm-next">다음 순서 ⏭</button>
+      ${compact ? '' : '<button class="btn sm ghost" data-act="tm-custom">⏱ 직접 설정</button>'}
+    </div>`;
+}
+function timerPaint(){
+  $$('.tm-disp').forEach(x => { x.textContent = fmt(TM.left); x.classList.toggle('end', TM.left === 0); });
+  $$('.tm-label').forEach(x => x.textContent = TM.label);
+  $$('.seq button').forEach((x,i) => x.classList.toggle('on', i === TM.idx));
+}
+function timerSet(i){ timerPause(); TM.idx = i; TM.left = TSEQ[i][1]; TM.label = TSEQ[i][0]; timerPaint(); }
+function timerStart(){ if (TM.run || TM.left <= 0) return; TM.run = setInterval(() => { TM.left--; if (TM.left <= 10 && TM.left > 0) tick(660, .05); if (TM.left <= 0){ TM.left = 0; timerPause(); tick(880, .4); setTimeout(() => tick(660, .4), 450); toast(`⏰ ${TM.label} 시간이 끝났어요!`); } timerPaint(); }, 1000); }
+function timerPause(){ clearInterval(TM.run); TM.run = null; }
+let AC = null;
+function tick(freq, dur){ try{ AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = freq; g.gain.value = .08; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + dur); }catch(_){} }
+
+/* =========================================================
+   교사 도구
+   ========================================================= */
+function vTeacher(){
+  const ranked = DB.teams.map((x,i) => ({...x, i})).sort((a,b) => b.score - a.score);
+  const medal = ['🥇','🥈','🥉'];
+  const profs = Object.values(DB.profiles);
+  return `<h2 style="margin-top:0">🧑‍🏫 교사 도구</h2>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin-top:0">⏱️ 토론 타이머</h3>${timerHTML(false)}</div>
+    <div class="card"><h3 style="margin-top:0">🏆 모둠 점수판</h3>
+      <p class="faint" style="margin-top:0">질문을 잘한 모둠, 근거를 확인한 모둠, 경청한 모둠에 점수를 주세요. (이긴 쪽이 아니라 과정에!)</p>
+      ${ranked.map((x,r) => `<div class="team"><div class="medal">${medal[r] || '🎖️'}</div><input type="text" data-team="${x.i}" value="${esc(x.name)}" style="font-weight:800"><div class="sc">${x.score}</div>
+        <div class="row" style="gap:4px"><button class="btn sm go" data-act="team+" data-i="${x.i}" data-n="1">+1</button><button class="btn sm warm" data-act="team+" data-i="${x.i}" data-n="5">+5</button><button class="btn sm alt" data-act="team+" data-i="${x.i}" data-n="-1">−1</button><button class="btn sm ghost" data-act="team-del" data-i="${x.i}">✕</button></div></div>`).join('')}
+      <div class="row" style="margin-top:10px"><button class="btn sm alt" data-act="team-add">+ 모둠 추가</button><button class="btn sm ghost" data-act="team-reset">점수 초기화</button></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">🎲 발표자 뽑기</h3>
+      <textarea id="names" rows="4" placeholder="이름을 쉼표나 줄바꿈으로 구분해 입력하세요.">${esc(DB.names)}</textarea>
+      <div class="picker" id="picker" style="margin-top:10px">?</div>
+      <div style="text-align:center;margin-top:10px"><button class="btn warm" data-act="pick">🎲 뽑기!</button></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">⚙️ 수업 설정</h3>
+      <div class="checks"><label><input type="checkbox" data-act="unlock" ${DB.settings.unlockAll?'checked':''}> 모든 단계 잠금 해제 (국어 단독 수업·차시 조정 시)</label></div>
+      <p class="faint">국어 단독 수업에서는 ‘읽기 → 토론 → 쓰기’ 중심으로 운영하고 탐구 단계를 건너뛸 수 있어요.</p>
+      <div class="row"><button class="btn sm alt" data-act="export">📦 전체 기록 백업(.json)</button><button class="btn sm alt" data-act="import">📂 백업 불러오기</button><input type="file" id="import-file" accept=".json" hidden></div>
+      <h4 style="margin:16px 0 6px">이 기기의 탐험가 (${profs.length}명)</h4>
+      ${profs.length ? `<table class="t"><tr><th>이름</th><th>학년</th><th>XP</th><th>완료 단계</th><th></th></tr>${profs.map(p => `<tr><td>${esc(p.name)}</td><td>${GRADE[p.grade].label}</td><td>${p.xp}</td><td>${Object.keys(p.stages).length}/12</td><td><button class="btn sm ghost" data-act="del-profile" data-n="${esc(p.name)}">삭제</button></td></tr>`).join('')}</table>` : '<p class="faint">없음</p>'}
+      <div style="margin-top:12px"><button class="btn sm" style="background:var(--bad);box-shadow:none" data-act="wipe">🗑 모든 기록 지우기</button></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3 style="margin-top:0">📋 공통 수업 운영 (주제당 4차시)</h3>
+    <table class="t"><tr><th>차시</th><th>주요 활동</th><th>학생이 남길 기록</th><th>앱 속 활동</th></tr>
+      <tr><td>1차시: 읽기</td><td>경험 나누기, 핵심 낱말 이해, 사실과 의견 구분</td><td>요약문과 궁금한 질문</td><td>읽기 자료 · 낱말 카드 · 사실/의견/광고 분류 · 요약</td></tr>
+      <tr><td>2차시: 탐구</td><td>교과별 조사, 출처 확인, 자료 비교</td><td>근거 기록표</td><td>출처 탐정 · AI 팩트체크 · 더위 지도 · 탐구 질문</td></tr>
+      <tr><td>3차시: 토론</td><td>짝 질문·답변, 찬반 토론, 대안 협의</td><td>반론과 생각의 변화</td><td>논증 카드 · 짝 대화 3단계 · 타이머 · 성찰</td></tr>
+      <tr><td>4차시: 쓰기</td><td>개요 작성, 초고, 동료 피드백, 고쳐쓰기</td><td>제안문·건의문·안내문</td><td>개요 · 분량 게이지 초고 · 별점 피드백</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3 style="margin-top:0">📏 학년별 난이도 (앱에 자동 반영)</h3>
+    <table class="t"><tr><th>구분</th><th>자료와 활동 조정</th><th>글쓰기 분량</th><th>앱 반영 내용</th></tr>
+      <tr><td>중1</td><td>짧은 자료와 문장 틀 제공, 생활 경험 중심</td><td>400~600자</td><td>문장 틀 표시, 근거 2 선택</td></tr>
+      <tr><td>중2</td><td>서로 다른 자료 비교, 주장·근거·반론 구성</td><td>600~800자</td><td>근거 2개 필수, ‘반론과 답변’ 점검 항목</td></tr>
+      <tr><td>중3</td><td>자료의 한계 검토, 대안의 실행 조건과 부작용 분석</td><td>800~1,000자</td><td>‘근거 자료의 한계’ 칸, ‘조건·부작용’ 점검 항목</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3 style="margin-top:0">✅ 평가 기준 (과정 중심)</h3>
+    <p class="muted" style="margin-top:0">학생이 선택한 찬반 입장보다, 출처를 확인하고 반론을 검토하며 생각을 발전시킨 과정을 평가합니다.</p>
+    <table class="t"><tr><th>평가 요소</th><th>⭐⭐⭐ 잘함</th><th>⭐⭐ 보통</th><th>⭐ 노력 필요</th></tr>
+      <tr><td><b>자료 이해</b></td><td>핵심 내용을 정확히 요약하고 사실·의견·광고를 구분함</td><td>핵심 내용을 대체로 파악함</td><td>내용 파악에 도움이 필요함</td></tr>
+      <tr><td><b>근거의 적절성</b></td><td>출처를 확인한 복수의 독립된 근거를 제시함</td><td>근거를 제시했으나 출처 확인이 부족함</td><td>근거 없이 주장함</td></tr>
+      <tr><td><b>질문·경청</b></td><td>상대 의견을 정확히 요약하고 근거·다른 가능성을 질문함</td><td>질문은 했으나 요약·후속 질문이 부족함</td><td>상대 의견을 듣고 반응하는 데 도움이 필요함</td></tr>
+      <tr><td><b>글의 논리와 대안</b></td><td>반론을 고려하고 실행 가능한 대안과 보완책을 제시함</td><td>주장과 대안이 있으나 반론 검토가 부족함</td><td>주장만 있고 대안이 부족함</td></tr>
+    </table>
+  </div>`;
+}
+let pickTimer = null;
+function pickName(){
+  const names = (DB.names || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  if (!names.length) return toast('이름을 먼저 입력해 주세요.', 'warn');
+  clearInterval(pickTimer); let n = 0;
+  pickTimer = setInterval(() => { $('#picker').textContent = names[Math.floor(Math.random() * names.length)]; tick(400 + n*20, .03);
+    if (++n > 22){ clearInterval(pickTimer); confetti(); tick(880, .3); } }, 70 + n);
+}
+
+/* =========================================================
+   포트폴리오
+   ========================================================= */
+function portfolioData(){
+  const p = P(), g = k => I(k);
+  return TOPICS.map(t => {
+    const sec = [];
+    const add = (h, v) => { if (len(v)) sec.push([h, v]); };
+    add('요약문', g(t.id+'.summary')); add('궁금한 질문', g(t.id+'.myq')); add('나의 경험', g(t.id+'.exp'));
+    const n = +g(t.id+'.evN') || 2; const ev = [];
+    for (let i = 0; i < n; i++){ const nm = g(`${t.id}.ev${i}.name`); if (len(nm)) ev.push(`· ${nm} / ${g(`${t.id}.ev${i}.src`)} / ${g(`${t.id}.ev${i}.date`)} / ${g(`${t.id}.ev${i}.orig`)} / ${g(`${t.id}.ev${i}.trust`)} / ${g(`${t.id}.ev${i}.memo`)}`); }
+    add('근거 기록표', ev.join('\n'));
+    t.explore.forEach((b,i) => { if (b.type === 'questions') b.qs.forEach((q,j) => add('탐구 질문: ' + q, g(`${t.id}-1-x${i}.q${j}`))); });
+    add('도움의 범위 토의', g(`${t.id}-1-x0.why`)); add('AI 팩트체크로 알게 된 점', g(`${t.id}-1-x1.lesson`));
+    if (t.id === 'heat'){ const rows = []; for (let i = 0; i < 6; i++){ const v = g(`heat.c${i}.v`); if (len(v)) rows.push(`· ${g(`heat.c${i}.s`)}: ${v}℃ (${g(`heat.c${i}.n`)})`); } add(`공간별 온도 (${g('heat.cdate')})`, rows.join('\n')); add('그래프 해석', g('heat.interpret')); }
+    add('토론 전 입장', STANCE[g(t.id+'.st1')] || '');
+    add('논증 카드', [['입장','side'],['주장','claim'],['근거1','r1'],['근거2','r2'],['예상 반론','counter'],['반론에 대한 답','reply'],['근거 자료의 한계','limit']].filter(([,f]) => len(g(`${t.id}.${f}`))).map(([h,f]) => `${h}: ${g(`${t.id}.${f}`)}`).join('\n'));
+    add('짝 대화' + (len(g(t.id+'.partner')) ? ` (짝: ${g(t.id+'.partner')})` : ''), ['요약하기','근거 묻기','다른 가능성'].map((h,i) => len(g(`${t.id}.p${i}`)) ? `${h}: ${g(`${t.id}.p${i}`)}` : '').filter(Boolean).join('\n'));
+    add('토론 후 입장', STANCE[g(t.id+'.st2')] || '');
+    add('생각의 변화', g(t.id+'.change')); add('상대 의견을 받아들일 수 있는 조건', g(t.id+'.accept')); add('조정한 대안', g(t.id+'.alt'));
+    add(`「${t.writing.title}」 최종 글`, g(t.id+'.draft'));
+    const st = ['자료 이해','근거의 적절성','질문·경청','글의 논리와 대안'].map((c,i) => g(`${t.id}.fb${i}`) ? `${c} ${'★'.repeat(+g(`${t.id}.fb${i}`))}` : '').filter(Boolean).join(' · ');
+    add('동료 피드백' + (len(g(t.id+'.fbby')) ? ` (${g(t.id+'.fbby')})` : ''), [st, len(g(t.id+'.praise'))?'칭찬: '+g(t.id+'.praise'):'', len(g(t.id+'.suggest'))?'제안: '+g(t.id+'.suggest'):''].filter(Boolean).join('\n'));
+    add('고쳐 쓴 내용', g(t.id+'.revise'));
+    return {t, sec};
+  });
+}
+function vPortfolio(){
+  const p = P(), L = levelOf(p.xp);
+  const data = portfolioData();
+  return `<div class="row noprint" style="justify-content:space-between"><h2 style="margin:0">📒 나의 탐험 포트폴리오</h2>
+      <div class="row"><button class="btn sm alt" data-act="dl-port">💾 텍스트로 저장</button><button class="btn sm" data-act="print">🖨 인쇄 / PDF</button></div></div>
+    <div class="card" style="margin-top:12px"><b>${esc(p.name)}</b> · ${GRADE[p.grade].label}${p.team ? ' · ' + esc(p.team) : ''} · Lv.${L+1} ${LEVELS[L].name} · ${p.xp} XP · 배지 ${p.badges.map(b => BADGES[b].e).join(' ') || '없음'}</div>
+    ${data.map(({t, sec}) => `<div class="card" style="margin-top:14px;border-top:6px solid ${t.color}">
+      <h3 style="margin-top:0">${t.icon} ${t.title} <span class="faint">${[0,1,2,3].map(s => stageDone(t.id,s)?'✅':'⬜').join('')}</span></h3>
+      ${sec.length ? sec.map(([h,v]) => `<div style="margin:10px 0"><b style="color:${t.color}">▸ ${esc(h)}</b><div style="white-space:pre-wrap;margin-top:3px">${esc(v)}</div></div>`).join('') : '<p class="faint">아직 기록이 없어요.</p>'}
+    </div>`).join('')}`;
+}
+function portfolioText(){
+  const p = P();
+  return `[시사 탐험대 포트폴리오]\n${p.name} · ${GRADE[p.grade].label}${p.team ? ' · ' + p.team : ''} · ${p.xp} XP\n\n` +
+    portfolioData().map(({t, sec}) => `■ ${t.title}\n` + (sec.length ? sec.map(([h,v]) => `▸ ${h}\n${v}`).join('\n\n') : '(기록 없음)')).join('\n\n────────────\n\n');
+}
+
+/* =========================================================
+   자료실
+   ========================================================= */
+function vLibrary(){
+  return `<h2 style="margin-top:0">📚 자료실 (교사·학생 참고 자료)</h2>
+  <div class="card lib"><ol style="padding-left:20px;margin:0">
+    <li><b>UNESCO(2023), 『교육·연구에서 생성형 AI 활용을 위한 지침(Guidance for generative AI in education and research)』</b>, Fengchun Miao·Wayne Holmes 집필.<br>
+      <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">UNESCO 공식 소개 페이지 ↗</a> ·
+      <a href="https://school-education.ec.europa.eu/en/discover/publications/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">EU School Education Gateway 소개 ↗</a>
+      <div class="why">활용 주제: 🤖 생성형 AI와 나의 공부 — 인간 중심의 활용, 개인정보 보호, 교육기관의 윤리적·교육적 적합성 검증, 연령에 맞는 교육적 설계를 참고합니다.</div></li>
+    <li><b>UNICEF, 『Learning Interrupted: Global snapshot of climate-related school disruptions』</b> (2024년판, 2025년판).<br>
+      <a href="https://www.unicef.org/reports/learning-interrupted" target="_blank" rel="noopener">UNICEF 보고서 페이지 ↗</a> ·
+      <a href="https://www.unicef.org/reports/learning-interrupted-global-snapshot-2024" target="_blank" rel="noopener">2024년판 ↗</a> ·
+      <a href="https://www.unicef.org/press-releases/more-171-million-students-had-their-schooling-disrupted-climate-hazards-2025-unicef" target="_blank" rel="noopener">2025년판 보도자료 ↗</a>
+      <div class="why">활용 주제: 🌡️ 폭염과 우리의 배울 권리 — 기후 위험이 교육에 미치는 영향을 이해하는 자료입니다. 세계 사례와 우리 학교 상황을 구분하고, 짧은 온도 조사만으로 기후 변화 추세를 판단하지 않도록 지도합니다.</div></li>
+    <li><b>송미리(2024), 「청소년의 시민 미디어 리터러시가 정파적 가짜뉴스에 대한 판단 행동에 미치는 영향」, 『시민교육연구』 56(1), 343–377.</b><br>
+      <a href="https://www.riss.kr/search/Search.do?isDetailSearch=N&searchGubun=true&query=%EC%B2%AD%EC%86%8C%EB%85%84%EC%9D%98+%EC%8B%9C%EB%AF%BC+%EB%AF%B8%EB%94%94%EC%96%B4+%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C+%EC%A0%95%ED%8C%8C%EC%A0%81+%EA%B0%80%EC%A7%9C%EB%89%B4%EC%8A%A4" target="_blank" rel="noopener">RISS에서 검색 ↗</a> ·
+      <a href="https://www.kci.go.kr" target="_blank" rel="noopener">KCI 한국학술지인용색인 ↗</a>
+      <div class="why">활용 주제: 📱 숏폼 뉴스와 정보 확인 — 청소년 설문 연구이므로 특정 수업의 효과를 입증한 것으로 해석하지 않고, 정보 판단 활동을 설계하는 참고 자료로 사용합니다.</div></li>
+    <li><b>훈민정음 관련 원자료</b> (AI 팩트체크 활동의 대조 자료)<br>
+      <a href="https://encykorea.aks.ac.kr" target="_blank" rel="noopener">한국민족문화대백과사전 ↗</a> ·
+      <a href="https://www.hangeul.go.kr" target="_blank" rel="noopener">국립한글박물관 ↗</a> ·
+      <a href="https://www.korean.go.kr" target="_blank" rel="noopener">국립국어원 ↗</a>
+      <div class="why">창제(1443)와 반포(1446), 처음 28자(자음 17·모음 11)와 현재 24자, 해례본 유네스코 세계기록유산 등재(1997)를 확인합니다.</div></li>
+    <li><b>교육과정 원문</b> — <a href="https://ncic.re.kr" target="_blank" rel="noopener">국가교육과정정보센터(NCIC) ↗</a>
+      <div class="why">국어과(매체, 읽기, 듣기·말하기, 쓰기) 및 정보·도덕·과학·사회·수학 교과의 성취기준과 연계를 확인합니다.</div></li>
+  </ol></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">ℹ️ 앱 사용 안내</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li>인터넷 연결 없이도 작동하는 단일 HTML 파일입니다. 기록은 <b>이 기기의 브라우저에만</b> 저장되며 서버로 전송되지 않습니다.</li>
+      <li>공용 기기에서는 수업이 끝난 뒤 교사 도구에서 ‘백업’ 후 기록을 지우세요.</li>
+      <li>앱 속 읽기 자료, 가상 영상·검색 결과, 온도 예시값은 수업을 위해 만든 <b>가상의 자료</b>입니다.</li>
+      <li>정답이 없는 활동(도움의 범위, 토론 입장)에는 점수 차이가 없습니다. XP는 <b>과정</b>에 주어집니다.</li>
+    </ul></div>`;
+}
+
+/* =========================================================
+   유틸: 토스트·모달·폭죽·다운로드
+   ========================================================= */
+function toast(msg, kind = ''){
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), kind === 'warn' ? 3200 : 2600);
+}
+function modal(icon, title, body){
+  $('.modal')?.remove();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><div class="big">${icon}</div><h2 style="margin:10px 0 6px">${esc(title)}</h2><p class="muted">${esc(body)}</p><button class="btn go" data-act="modal-close">계속하기</button></div>`;
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + text], {type:'text/plain;charset=utf-8'}));
+  a.download = name.replace(/[\\/:*?"<>|]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function confetti(){
+  const c = $('#confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#6B4EFF','#FF7A59','#F5B700','#1E9E6A','#0FA3A3','#E5484D'];
+  const ps = Array.from({length:140}, () => ({x:innerWidth/2 + (Math.random()-.5)*200, y:innerHeight*.35, vx:(Math.random()-.5)*14, vy:Math.random()*-13-3, s:Math.random()*7+4, c:cols[Math.random()*cols.length|0], r:Math.random()*6}));
+  let f = 0;
+  (function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if (++f < 110) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+render();
+</script>
+</body>
+</html>
