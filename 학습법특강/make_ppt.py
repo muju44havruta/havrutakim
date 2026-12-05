@@ -164,10 +164,15 @@ s = cards("공부 상식 O/X 퀴즈 ②·③", [
     "【진행】 빠르게 두 문제를 내고, 정답 근거는 본론에서 다룬다고 말합니다. 3분을 넘기지 마세요.")
 
 # 5~6 영상
-big("여는 영상", "'아직(Not Yet)'의 힘", "캐롤 드웩 · TEDxNorrköping (약 3분 발췌)", "여는 영상 3분", GOLD,
-    "【영상】 https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve?language=ko "
-    "앞부분 '아직' 성적표 이야기까지 약 3분 재생. 한국어 자막 설정을 사전에 확인하세요. "
-    "대체 영상: 앤절라 더크워스 '그릿' TED 앞 3분.", GOLD)
+s = prs.slides.add_slide(BLANK)
+header(s, "여는 영상: '아직(Not Yet)'의 힘", "여는 영상 3분", GOLD)
+VW = Inches(8.4)
+VH = int(VW * 9 / 16)
+s.shapes.add_movie("5_아직의힘_3분영상.mp4", int((W - VW) / 2), Inches(2.05), VW, VH,
+                   poster_frame_image="아직의힘_이미지/장면01.png", mime_type="video/mp4")
+notes(s, "【영상】 자체 제작 3분 요약 영상(무음, 장면 9개)이 슬라이드에 들어 있습니다. 영상을 클릭하면 재생됩니다. "
+         "선생님이 '4_아직의힘_3분영상_시나리오.md'의 설명을 읽으며 진행하세요. "
+         "원본 TED 강연은 오른쪽 아래 버튼으로 열 수 있습니다(공식 한국어 자막 여부는 미리 확인).")
 big("실패가 아니라 '아직'", "\"나는 수학을 못해\"  →  \"나는 수학을 아직 못해\"",
     "능력은 노력과 전략으로 자랍니다 (성장 마인드셋)", "여는 영상", GOLD,
     "【대본】 '오늘부터 여러분 마음속 성적표에 실패 대신 아직이라고 써 봅시다.' "
@@ -367,7 +372,7 @@ def buttons(idx, items, y=Inches(6.6)):
         button(slide, label, L[key], x + i * (w + gap), y, w, color)
 
 
-buttons(5, [("▶ '아직'의 힘 (TED)", "dweck", VIDEO), ("▶ 대체: 그릿 (TED)", "grit", VIDEO)])
+buttons(5, [("▶ 원본 TED 강연", "dweck", VIDEO)], y=Inches(6.75))
 buttons(6, [("▶ '아직'의 힘 다시 보기", "dweck", VIDEO)])
 buttons(9, [("▶ EBS 꿈을 디자인하다", "ebs_career", VIDEO), ("▶ 직업 동영상(커리어넷)", "career_jr", VIDEO)])
 buttons(11, [("🔗 커리어넷", "career", SITE), ("🔗 고용24", "work24", SITE), ("🔗 고입정보포털", "hischool", SITE)])
