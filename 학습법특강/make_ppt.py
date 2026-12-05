@@ -100,11 +100,11 @@ def cards(title, items, tag=None, tag_color=CORAL, note="", body=28, hsize=28):
     for i, (hd, bd) in enumerate(items):
         x = Inches(0.6) + i * (cw + gap)
         c = ACCENTS[i % 4]
-        box(s, x, Inches(2.4), cw, Inches(4.5), WHITE)
+        box(s, x, Inches(2.4), cw, Inches(3.95), WHITE)
         hh = Inches(1.1) if "\n" not in hd else Inches(1.4)
         box(s, x, Inches(2.4), cw, hh, c)
         text(s, x, Inches(2.4), cw, hh, hd, hsize, WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-        text(s, x + Inches(0.2), Inches(2.4) + hh, cw - Inches(0.4), Inches(4.5) - hh, bd, body, NAVY,
+        text(s, x + Inches(0.2), Inches(2.4) + hh, cw - Inches(0.4), Inches(3.95) - hh, bd, body, NAVY,
              align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     notes(s, note)
     return s
@@ -317,6 +317,92 @@ text(s, Inches(0.6), Inches(2.1), Inches(12.1), Inches(5.2), [
     "커리어넷 career.go.kr · 고입정보포털 hischool.go.kr · 하이파이브(HIFIVE) 특성화고·마이스터고 포털",
 ], 18, GRAY)
 notes(s, "출처 슬라이드. 강의 중에는 띄우지 않아도 됩니다.")
+
+
+# ───────── 바로가기 버튼 ─────────
+L = {
+    "dweck": "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve?language=ko",
+    "grit": "https://www.ted.com/talks/angela_lee_duckworth_grit_the_power_of_passion_and_perseverance?language=ko",
+    "ebs01": "https://docuprime.ebs.co.kr/docuprime/vodReplayView?siteCd=DP&courseId=BP0PAPB0000000005&stepId=02BP0PAPB0000000005&lectId=3062683",
+    "ebs_career": "https://www.youtube.com/watch?v=2zBkZ_yGjaE",
+    "sebasi": "https://www.youtube.com/watch?v=-hg1InrKVl8",
+    "sebasi2": "https://www.youtube.com/watch?v=G7pNiGm4gkg",
+    "career": "https://www.career.go.kr",
+    "career_jr": "https://career.go.kr/jr",
+    "work24": "https://www.work24.go.kr",
+    "hischool": "https://www.hischool.go.kr",
+    "schoolinfo": "https://www.schoolinfo.go.kr",
+    "hifive": "https://www.hifive.go.kr",
+    "edu2028": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156607888",
+    "credit": "https://www.newsis.com/view/NISX20250102_0003019022",
+    "curr2022": "https://www.newsis.com/view/NISX20221222_0002132631",
+    "hbs": "https://www.library.hbs.edu/working-knowledge/reflecting-on-work-improves-job-performance",
+    "ssrn": "https://papers.ssrn.com/abstract=2414478",
+    "pubmed": "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+    "graham": "https://asu.elsevierpure.com/en/publications/the-effects-of-writing-on-learning-in-science-social-studies-and-",
+}
+VIDEO, SITE, PAPER = CORAL, MINT, NAVY
+
+
+def button(slide, label, url, x, y, w, color, h=Inches(0.62), size=18):
+    b = box(slide, x, y, w, h, color)
+    b.click_action.hyperlink.address = url
+    tf = b.text_frame
+    tf.margin_left = tf.margin_right = Inches(0.08)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = label
+    r.font.name, r.font.size, r.font.bold, r.font.color.rgb = FONT, Pt(size), True, WHITE
+    return b
+
+
+def buttons(idx, items, y=Inches(6.6)):
+    """idx: 1부터 세는 슬라이드 번호, items: [(라벨, 링크키, 색)] → 오른쪽 아래에 정렬"""
+    slide = prs.slides[idx - 1]
+    w, gap = Inches(3.3), Inches(0.2)
+    x = W - Inches(0.6) - len(items) * w - (len(items) - 1) * gap
+    for i, (label, key, color) in enumerate(items):
+        button(slide, label, L[key], x + i * (w + gap), y, w, color)
+
+
+buttons(5, [("▶ '아직'의 힘 (TED)", "dweck", VIDEO), ("▶ 대체: 그릿 (TED)", "grit", VIDEO)])
+buttons(6, [("▶ '아직'의 힘 다시 보기", "dweck", VIDEO)])
+buttons(9, [("▶ EBS 꿈을 디자인하다", "ebs_career", VIDEO), ("▶ 직업 동영상(커리어넷)", "career_jr", VIDEO)])
+buttons(11, [("🔗 커리어넷", "career", SITE), ("🔗 고용24", "work24", SITE), ("🔗 고입정보포털", "hischool", SITE)])
+buttons(13, [("📄 2022 개정 교육과정", "curr2022", PAPER)])
+buttons(15, [("🔗 고입정보포털", "hischool", SITE), ("🔗 학교알리미", "schoolinfo", SITE)])
+buttons(16, [("📄 고교학점제·내신 기사", "credit", PAPER), ("📄 2028 대입 개편(교육부)", "edu2028", PAPER)])
+buttons(17, [("🔗 하이파이브(직업계고)", "hifive", SITE), ("🔗 고입정보포털", "hischool", SITE)])
+buttons(19, [("▶ EBS 0.1%의 비밀", "ebs01", VIDEO)])
+buttons(20, [("📄 하버드 연구 요약", "hbs", PAPER), ("📄 논문(SSRN)", "ssrn", PAPER)])
+buttons(22, [("📄 인출 연습 논문", "pubmed", PAPER)])
+buttons(23, [("📄 쓰기와 학습 메타분석", "graham", PAPER)])
+
+# 29 바로가기 모음
+s = prs.slides.add_slide(BLANK)
+header(s, "바로가기 모음", "영상 · 자료", CORAL)
+groups = [
+    ("영상", VIDEO, [("▶ '아직'의 힘 (TED)", "dweck"), ("▶ 그릿 (TED)", "grit"),
+                     ("▶ EBS 0.1%의 비밀", "ebs01"), ("▶ EBS 꿈을 디자인하다", "ebs_career"),
+                     ("▶ 세바시 청소년 꿈과 목표", "sebasi"), ("▶ 세바시 평생 공부법", "sebasi2")]),
+    ("진로·진학 사이트", SITE, [("🔗 커리어넷", "career"), ("🔗 커리어넷 주니어", "career_jr"),
+                         ("🔗 고용24", "work24"), ("🔗 고입정보포털", "hischool"),
+                         ("🔗 학교알리미", "schoolinfo"), ("🔗 하이파이브", "hifive")]),
+    ("근거 자료", PAPER, [("📄 하버드 성찰 연구", "hbs"), ("📄 인출 연습 논문", "pubmed"),
+                      ("📄 쓰기와 학습 논문", "graham"), ("📄 2028 대입 개편", "edu2028"),
+                      ("📄 고교학점제 기사", "credit"), ("📄 2022 개정 교육과정", "curr2022")]),
+]
+colw, gap = Inches(3.85), Inches(0.28)
+for c, (title, color, items) in enumerate(groups):
+    x = Inches(0.6) + c * (colw + gap)
+    text(s, x, Inches(2.05), colw, Inches(0.6), title, 24, color, True)
+    for r, (label, key) in enumerate(items):
+        button(s, label, L[key], x, Inches(2.75) + r * Inches(0.72), colw, color, Inches(0.58), 18)
+notes(s, "슬라이드 쇼에서 버튼을 클릭하면 브라우저가 열립니다. 강당 PC의 인터넷 연결과 로그인 여부를 미리 확인하세요.")
+
+# 참고 자료 슬라이드(28)는 출처 목록이므로 마지막 바로가기 모음 앞에 그대로 둡니다.
 
 out = "2_학습법특강_PPT.pptx"
 prs.save(out)
