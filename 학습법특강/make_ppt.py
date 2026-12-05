@@ -163,20 +163,50 @@ s = cards("공부 상식 O/X 퀴즈 ②·③", [
 ], "아이스브레이킹", MINT,
     "【진행】 빠르게 두 문제를 내고, 정답 근거는 본론에서 다룬다고 말합니다. 3분을 넘기지 마세요.")
 
-# 5~6 영상
-s = prs.slides.add_slide(BLANK)
-header(s, "여는 영상: '아직(Not Yet)'의 힘", "여는 영상 3분", GOLD)
-VW = Inches(8.4)
-VH = int(VW * 9 / 16)
-s.shapes.add_movie("5_아직의힘_3분영상.mp4", int((W - VW) / 2), Inches(2.05), VW, VH,
-                   poster_frame_image="아직의힘_이미지/장면01.png", mime_type="video/mp4")
-notes(s, "【영상】 자체 제작 3분 요약 영상(무음, 장면 9개)이 슬라이드에 들어 있습니다. 영상을 클릭하면 재생됩니다. "
-         "선생님이 '4_아직의힘_3분영상_시나리오.md'의 설명을 읽으며 진행하세요. "
-         "원본 TED 강연은 오른쪽 아래 버튼으로 열 수 있습니다(공식 한국어 자막 여부는 미리 확인).")
-big("실패가 아니라 '아직'", "\"나는 수학을 못해\"  →  \"나는 수학을 아직 못해\"",
-    "능력은 노력과 전략으로 자랍니다 (성장 마인드셋)", "여는 영상", GOLD,
-    "【대본】 '오늘부터 여러분 마음속 성적표에 실패 대신 아직이라고 써 봅시다.' "
-    "근거: Dweck, 『마인드셋』.", NAVY)
+# 5~13 여는 영상: '아직'의 힘 9장면 (선생님이 넘기며 설명)
+import re
+import io
+import qrcode
+
+TED_URL = "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve?language=ko"
+
+
+def scenario_notes(md="4_아직의힘_3분영상_시나리오.md"):
+    """시나리오 문서에서 장면별 설명·질문·활동을 읽어 발표자 노트로 쓴다."""
+    txt = open(md, encoding="utf-8").read()
+    out = []
+    for block in re.split(r"\n### ", txt)[1:]:
+        block = block.split("\n---")[0]
+        title = block.splitlines()[0].strip()
+        body = []
+        for line in block.splitlines()[1:]:
+            line = line.strip()
+            if line.startswith("**설명:**"):
+                body.append("【설명】 " + line.replace("**설명:**", "").strip())
+            elif line.startswith(">"):
+                body.append(line.lstrip("> ").replace("**", ""))
+        txt_body = re.sub(r"\[\^\d\]", "", "\n".join(body)).replace("**", "")
+        out.append(f"{title}\n{txt_body}")
+    return out
+
+
+SCENE_NOTES = scenario_notes()
+for i in range(1, 10):
+    s = prs.slides.add_slide(BLANK)
+    s.shapes.add_picture(f"아직의힘_이미지/장면{i:02d}.png", 0, 0, W, H)
+    notes(s, SCENE_NOTES[i - 1] + ("\n\n※ 이 9장(약 3분)은 여는 영상을 대신합니다. 클릭하며 넘기세요." if i == 1 else ""))
+
+# 마지막 장면(13번)에 원본 강연 QR 코드
+qr = qrcode.QRCode(border=2, box_size=10)
+qr.add_data(TED_URL)
+qr.make(fit=True)
+buf = io.BytesIO()
+qr.make_image(fill_color="black", back_color="white").save(buf, format="PNG")
+buf.seek(0)
+last = prs.slides[-1]
+last.shapes.add_picture(buf, W - Inches(2.05), H - Inches(2.45), Inches(1.6), Inches(1.6))
+text(last, W - Inches(3.4), H - Inches(0.82), Inches(3.2), Inches(0.7),
+     ["원본 강연이 궁금하면 QR로!", "TED · 캐롤 드웩 (한국어 자막 선택)"], 12, WHITE, True, PP_ALIGN.CENTER)
 
 # 7 목차
 cards("오늘의 여정", [
@@ -372,18 +402,18 @@ def buttons(idx, items, y=Inches(6.6)):
         button(slide, label, L[key], x + i * (w + gap), y, w, color)
 
 
-buttons(5, [("▶ 원본 TED 강연", "dweck", VIDEO)], y=Inches(6.75))
-buttons(6, [("▶ '아직'의 힘 다시 보기", "dweck", VIDEO)])
-buttons(9, [("▶ EBS 꿈을 디자인하다", "ebs_career", VIDEO), ("▶ 직업 동영상(커리어넷)", "career_jr", VIDEO)])
-buttons(11, [("🔗 커리어넷", "career", SITE), ("🔗 고용24", "work24", SITE), ("🔗 고입정보포털", "hischool", SITE)])
-buttons(13, [("📄 2022 개정 교육과정", "curr2022", PAPER)])
-buttons(15, [("🔗 고입정보포털", "hischool", SITE), ("🔗 학교알리미", "schoolinfo", SITE)])
-buttons(16, [("📄 고교학점제·내신 기사", "credit", PAPER), ("📄 2028 대입 개편(교육부)", "edu2028", PAPER)])
-buttons(17, [("🔗 하이파이브(직업계고)", "hifive", SITE), ("🔗 고입정보포털", "hischool", SITE)])
-buttons(19, [("▶ EBS 0.1%의 비밀", "ebs01", VIDEO)])
-buttons(20, [("📄 하버드 연구 요약", "hbs", PAPER), ("📄 논문(SSRN)", "ssrn", PAPER)])
-buttons(22, [("📄 인출 연습 논문", "pubmed", PAPER)])
-buttons(23, [("📄 쓰기와 학습 메타분석", "graham", PAPER)])
+buttons(5, [("▶ 원본 TED 강연", "dweck", VIDEO)], y=Inches(6.7))
+button(prs.slides[12], "▶ 원본 TED 강연", L["dweck"], Inches(0.5), Inches(6.7), Inches(3.3), VIDEO)
+buttons(16, [("▶ EBS 꿈을 디자인하다", "ebs_career", VIDEO), ("▶ 직업 동영상(커리어넷)", "career_jr", VIDEO)])
+buttons(18, [("🔗 커리어넷", "career", SITE), ("🔗 고용24", "work24", SITE), ("🔗 고입정보포털", "hischool", SITE)])
+buttons(20, [("📄 2022 개정 교육과정", "curr2022", PAPER)])
+buttons(22, [("🔗 고입정보포털", "hischool", SITE), ("🔗 학교알리미", "schoolinfo", SITE)])
+buttons(23, [("📄 고교학점제·내신 기사", "credit", PAPER), ("📄 2028 대입 개편(교육부)", "edu2028", PAPER)])
+buttons(24, [("🔗 하이파이브(직업계고)", "hifive", SITE), ("🔗 고입정보포털", "hischool", SITE)])
+buttons(26, [("▶ EBS 0.1%의 비밀", "ebs01", VIDEO)])
+buttons(27, [("📄 하버드 연구 요약", "hbs", PAPER), ("📄 논문(SSRN)", "ssrn", PAPER)])
+buttons(29, [("📄 인출 연습 논문", "pubmed", PAPER)])
+buttons(30, [("📄 쓰기와 학습 메타분석", "graham", PAPER)])
 
 # 29 바로가기 모음
 s = prs.slides.add_slide(BLANK)
