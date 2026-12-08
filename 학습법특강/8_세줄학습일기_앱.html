@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세 줄 학습일기</title>
+<meta name="claude:search" content="중학생이 매일 배운 것, 아직 모르는 것, 내일 할 것을 세 줄로 적는 학습일기 앱입니다. 공책처럼 줄이 그어진 화면에 세 줄을 쓰고, 아직 모르는 것 목록을 해결해 나가며, 연속 기록과 달력으로 습관을 확인합니다. 한 문단 논술과 하브루타 질문 칸, 백지 복습 타이머, 나의 꿈 카드도 있습니다. 메타인지 공부 일지, 성찰 일기라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 또렷한 공책 – 중1이 매일 5분 쓰고 싶어지는 말투
+   IDEA: 줄 공책 한 쪽 – 빨강·초록·노랑 세 줄이 그어진 학습 노트
+   PICTURE: 오늘 쓰기 화면 자체(세 줄 공책)가 첫 화면의 주인공
+   COLOUR and TYPE: 크림 종이 + 남색 잉크, 세 줄 색(코랄·민트·골드), Noto Sans KR + 손글씨 느낌 Gowun Dodum
+   LAYOUT: 위 탭 4개, 한 칼럼 공책, 600px 아래에서는 꽉 찬 한 줄 배치 */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F0,#141a2b);--paper:light-dark(#ffffff,#1d2540);--ink:light-dark(#1F2A44,#eef1f8);
+--sub:light-dark(#5c6475,#a9b1c4);--rule:light-dark(#e8e1d6,#2c3555);--c1:#F26B5B;--c2:#2EA898;--c3:#E9A21F;
+--c1s:light-dark(#fde7e4,#3a2228);--c2s:light-dark(#e0f4f1,#173532);--c3s:light-dark(#fdf1d8,#3a3120);--navy:light-dark(#1F2A44,#c9d2ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:light-dark(#fff,#141a2b);padding:18px max(5vw,16px) 0}
+.top{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px}
+h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:900}
+.hand{font-family:"Gowun Dodum","Noto Sans KR",sans-serif}
+.who{font-size:15px;opacity:.85}
+nav{max-width:860px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:inherit;font:700 16px "Noto Sans KR",sans-serif;padding:12px 16px;min-height:44px;border-radius:12px 12px 0 0;opacity:.75;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:860px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+section[hidden]{display:none}
+.paper{background:var(--paper);border-radius:18px;box-shadow:0 6px 24px rgba(31,42,68,.08);padding:20px clamp(14px,3vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.l{font-weight:700;font-size:15px}
+input,textarea,select{font:16px/1.6 "Noto Sans KR",sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--rule);border-radius:10px;padding:8px 10px;min-height:44px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:15px "Noto Sans KR";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#141a2b);border-color:transparent}
+.line{position:relative;margin-top:16px;border-radius:14px;padding:12px 14px 6px 58px}
+.line .n{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;display:grid;place-items:center}
+.line h3{margin:0;font-size:17px}.line p.h{margin:0 0 4px;font-size:14px;color:var(--sub)}
+.line textarea{width:100%;border:0;border-bottom:2px dashed var(--rule);border-radius:0;resize:vertical;min-height:58px;padding:4px 2px;
+  background-image:repeating-linear-gradient(transparent 0 29px,var(--rule) 29px 30px);line-height:30px;font-family:"Gowun Dodum","Noto Sans KR";font-size:18px}
+.l1{background:var(--c1s)}.l1 .n{background:var(--c1)}.l2{background:var(--c2s)}.l2 .n{background:var(--c2)}.l3{background:var(--c3s)}.l3 .n{background:var(--c3)}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;font:700 16px "Noto Sans KR";cursor:pointer;background:var(--navy);color:light-dark(#fff,#141a2b)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}
+.btn.c1{background:var(--c1);color:#fff}.btn.c2{background:var(--c2);color:#fff}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+details{margin-top:14px;border:1.5px solid var(--rule);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.grid3{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.grid3 input{width:100%}
+.note{font-size:14px;color:var(--sub)}
+.promise[hidden]{display:none}
+.promise{display:flex;gap:10px;align-items:center;background:var(--c3s);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.timer{font:900 clamp(28px,6vw,40px) "Noto Sans KR";font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat div{background:var(--paper);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:clamp(26px,6vw,36px);line-height:1.1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0 18px}
+.cal span{aspect-ratio:1;border-radius:7px;background:var(--rule);display:grid;place-items:center;font-size:12px;color:var(--sub)}
+.cal span.on{background:var(--c2);color:#fff;font-weight:700}.cal span.today{outline:2px solid var(--c1)}
+.entry{background:var(--paper);border-radius:14px;padding:12px 14px;margin-bottom:10px;border-left:6px solid var(--c2)}
+.entry .m{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:14px;color:var(--sub)}
+.entry ol{margin:6px 0 0;padding-left:1.3em}
+.yet{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--paper);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.yet.done{opacity:.6}.yet.done q{text-decoration:line-through}
+.meter{height:14px;background:var(--rule);border-radius:99px;overflow:hidden;margin:6px 0 16px}.meter i{display:block;height:100%;background:var(--c2);border-radius:99px;transition:width .4s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:light-dark(#fff,#141a2b);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:8;padding:16px}.dlg.show{display:grid}
+.dlg div{background:var(--paper);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.hint{background:var(--c2s);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:15px}
+h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){nav button{padding:10px 11px;font-size:15px}.line{padding-left:14px;padding-top:54px}.btn{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>세 줄 학습일기 <span class="hand" style="font-size:.55em;font-weight:400">오늘 배운 것을 세 줄로</span></h1>
+    <div class="who" id="who"></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="write" aria-selected="true">오늘 쓰기</button>
+    <button role="tab" data-tab="yet" aria-selected="false">아직 목록</button>
+    <button role="tab" data-tab="log" aria-selected="false">나의 기록</button>
+    <button role="tab" data-tab="dream" aria-selected="false">나의 꿈</button>
+  </nav>
+</header>
+<main>
+<!-- 오늘 쓰기 -->
+<section id="write">
+  <div class="promise" id="promise" hidden></div>
+  <div class="paper">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><label class="l" for="date">날짜</label><input type="date" id="date"></div>
+      <div class="row"><span class="timer" id="tm">5:00</span><button class="btn ghost sm" id="tmBtn">백지 복습 시작</button></div>
+    </div>
+    <p class="note">📕 교과서를 덮고, 떠올리며 써 보세요. 떠오르지 않는 부분이 바로 ‘아직 모르는 것’이에요.</p>
+    <div class="chips" id="subj" aria-label="과목"></div>
+    <div class="line l1"><span class="n">1</span><h3>오늘 배운 것</h3><p class="h">하나만, 선생님 말이 아니라 ‘내 말’로</p>
+      <textarea id="t1" rows="2" placeholder="예) 비례식에서 외항의 곱과 내항의 곱은 같다."></textarea></div>
+    <div class="line l2"><span class="n">2</span><h3>아직 모르는 것</h3><p class="h">헷갈리거나 궁금한 것 하나 · 이 줄이 메타인지 훈련이에요</p>
+      <textarea id="t2" rows="2" placeholder="예) 비례식을 실제 문장제에 어떻게 세우는지 아직 모르겠다."></textarea>
+      <div class="hint" id="yetHint" hidden></div></div>
+    <div class="line l3"><span class="n">3</span><h3>내일 할 것</h3><p class="h">②를 해결할 작은 행동 하나</p>
+      <textarea id="t3" rows="2" placeholder="예) 내일 쉬는 시간에 짝에게 문장제 하나 설명해 보기"></textarea></div>
+    <details id="dEssay"><summary>✍️ 한 걸음 더: 한 문단 논술 (선택)</summary>
+      <div class="grid3"><label class="l" for="e1">주장</label><input id="e1" placeholder="나는 ○○라고 생각한다."></div>
+      <div class="grid3"><label class="l" for="e2">이유</label><input id="e2" placeholder="왜냐하면 ○○ 때문이다."></div>
+      <div class="grid3"><label class="l" for="e3">예시</label><input id="e3" placeholder="예를 들어 ○○."></div>
+    </details>
+    <details id="dHav"><summary>💬 하브루타: 읽고 질문하기 (선택)</summary>
+      <div class="grid3"><label class="l" for="h1">읽은 책</label><input id="h1" placeholder="책 제목 / 쪽수"></div>
+      <div class="grid3"><label class="l" for="h2">나의 질문</label><input id="h2" placeholder="왜? 정말 그럴까? 다른 생각은?"></div>
+      <div class="grid3"><label class="l" for="h3">친구의 답</label><input id="h3" placeholder="짝과 묻고 답한 내용"></div>
+    </details>
+    <div class="row" style="margin-top:16px"><button class="btn c1" id="save">저장하기</button><button class="btn ghost" id="clear">새로 쓰기</button></div>
+    <p class="note" id="editing" hidden></p>
+  </div>
+</section>
+
+<!-- 아직 목록 -->
+<section id="yet" hidden>
+  <h2>나의 ‘아직’ 목록</h2>
+  <p class="note">‘아직 모르는 것’은 실패가 아니라 다음에 배울 것이에요. 해결했다면 ‘이제 알아요!’를 눌러 주세요.</p>
+  <div id="yetStat"></div>
+  <div id="yetList"></div>
+</section>
+
+<!-- 나의 기록 -->
+<section id="log" hidden>
+  <div class="stat"><div><b id="sStreak">0</b>연속 기록(일)</div><div><b id="sDays">0</b>쓴 날</div><div><b id="sAll">0</b>전체 일기</div></div>
+  <h2>최근 5주</h2>
+  <div class="cal" id="cal"></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <input id="q" type="search" placeholder="일기 찾기 (과목, 낱말)" style="flex:1">
+  </div>
+  <div id="list"></div>
+  <details><summary>📤 선생님께 보내기 · 백업</summary>
+    <p class="note">기록은 이 기기의 이 브라우저에만 저장돼요. 기기를 바꾸거나 기록을 지우기 전에 백업 파일을 저장해 두세요.</p>
+    <div class="row"><button class="btn" id="copyText">이번 주 일기 복사</button><button class="btn ghost" id="backup">백업 파일 저장</button>
+      <label class="btn ghost" style="display:inline-flex;align-items:center">백업 불러오기<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
+  </details>
+</section>
+
+<!-- 나의 꿈 -->
+<section id="dream" hidden>
+  <div class="paper">
+    <h2>나의 꿈 카드</h2>
+    <p class="note">꿈은 정답이 아니라 나침반이에요. 바뀌어도 괜찮아요.</p>
+    <div class="grid3"><label class="l" for="d1">나의 꿈</label><input id="d1" placeholder="나는 ○○하는 사람이 되고 싶다"></div>
+    <div class="grid3"><label class="l" for="d2">2학년 목표</label><input id="d2" placeholder="기초 과목·독서 목표 하나"></div>
+    <div class="grid3"><label class="l" for="d3">방학 약속</label><input id="d3" placeholder="예) 하루 세 줄 + 책 한 권"></div>
+    <h2 style="margin-top:18px">나에 대해</h2>
+    <p class="note">선생님께 일기를 보낼 때 이름이 함께 들어가요. 이 기기에만 저장됩니다.</p>
+    <div class="grid3"><label class="l" for="p1">반 / 번호</label><input id="p1" placeholder="1학년 ○반 ○번"></div>
+    <div class="grid3"><label class="l" for="p2">이름</label><input id="p2" placeholder="이름"></div>
+    <button class="btn c2" id="saveDream" style="margin-top:8px">저장하기</button>
+    <p class="hand" style="font-size:20px;margin:22px 0 0">“나는 못해”가 아니라 “나는 <b style="color:var(--c2)">아직</b> 못해”. 꿈 → 목표 → 오늘의 세 줄!</p>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn c1" id="dlgOk">지우기</button><button class="btn ghost" id="dlgNo">취소</button></div></div></div>
+
+<script>
+{
+const KEY = "seojul-diary-v1";
+const SUBJ = ["국어","영어","수학","사회","과학","역사","기타"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const today = () => ymd(new Date());
+const nice = s => { const d = parse(s); return `${d.getMonth()+1}월 ${d.getDate()}일(${"일월화수목금토"[d.getDay()]})`; };
+
+let S = { entries: [], dream: {}, profile: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast("이 브라우저에서는 저장이 안 돼요. 백업 파일을 저장해 주세요."); return false; } };
+
+let subj = "수학", editId = null;
+
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function ask(msg){ return new Promise(res=>{ $("dlgMsg").textContent=msg; $("dlg").classList.add("show");
+  $("dlgOk").onclick=()=>{$("dlg").classList.remove("show");res(true)}; $("dlgNo").onclick=()=>{$("dlg").classList.remove("show");res(false)}; }); }
+
+/* 탭 */
+function show(tab){ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden = s.id!==tab);
+  if(tab==="yet") renderYet(); if(tab==="log") renderLog(); }
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+
+/* 과목 */
+function renderSubj(){ $("subj").innerHTML = SUBJ.map(s=>`<button class="chip" aria-pressed="${s===subj}" data-s="${esc(s)}">${esc(s)}</button>`).join(""); }
+$("subj").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; subj=b.dataset.s; renderSubj(); draft(); });
+
+/* 어제의 약속 */
+function renderPromise(){
+  const prev = S.entries.filter(e=>e.date < $("date").value && e.l3).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const box = $("promise");
+  if(!prev){ box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<input type="checkbox" id="pDone" style="width:26px;height:26px;min-height:0" ${prev.did3?"checked":""}>
+    <label for="pDone"><b>지난번 약속(${esc(nice(prev.date))})</b> · ${esc(prev.l3)}</label>`;
+  $("pDone").onchange = e => { prev.did3 = e.target.checked; persist(); toast(e.target.checked ? "약속을 지켰어요! 👏" : "괜찮아요, 아직 하는 중!"); };
+}
+
+/* '아직' 도우미 */
+function yetHelp(){
+  const v = $("t2").value, h = $("yetHint");
+  const m = v.match(/(못\s?하겠|못해|모르겠|몰라|안\s?돼|어려워)/);
+  if (m && !v.includes("아직")) {
+    h.hidden = false;
+    h.innerHTML = `💡 “${esc(m[0])}” 앞에 <b>아직</b>을 붙여 볼까요? <button class="btn sm c2" id="addYet">아직 붙이기</button>`;
+    $("addYet").onclick = () => { $("t2").value = v.replace(m[0], "아직 " + m[0]); yetHelp(); draft(); };
+  } else h.hidden = true;
+}
+
+/* 쓰기 */
+const F = ["t1","t2","t3","e1","e2","e3","h1","h2","h3"];
+function form(){ const o={}; F.forEach(k=>o[k]=$(k).value.trim()); return o; }
+function fill(e){ $("date").value=e.date; subj=e.subject; renderSubj();
+  $("t1").value=e.l1||""; $("t2").value=e.l2||""; $("t3").value=e.l3||"";
+  ["e1","e2","e3"].forEach((k,i)=>$(k).value=(e.essay||[])[i]||""); ["h1","h2","h3"].forEach((k,i)=>$(k).value=(e.hav||[])[i]||"");
+  $("dEssay").open = !!(e.essay||[]).join(""); $("dHav").open = !!(e.hav||[]).join(""); yetHelp(); renderPromise(); }
+function blank(){ editId=null; $("editing").hidden=true; F.forEach(k=>$(k).value=""); $("date").value=today(); $("dEssay").open=$("dHav").open=false; yetHelp(); renderPromise();
+  try{ localStorage.removeItem(KEY+"-draft"); }catch(e){} }
+function draft(){ try{ localStorage.setItem(KEY+"-draft", JSON.stringify({...form(), date:$("date").value, subj, editId})); }catch(e){} }
+F.forEach(k=>$(k).addEventListener("input", ()=>{ draft(); if(k==="t2") yetHelp(); }));
+$("date").addEventListener("change", ()=>{ draft(); renderPromise(); });
+
+$("save").addEventListener("click", ()=>{
+  const f = form();
+  if(!f.t1 && !f.t2 && !f.t3){ toast("세 줄 중 한 줄은 써 주세요 🙂"); $("t1").focus(); return; }
+  const now = new Date().toISOString();
+  const data = { date:$("date").value||today(), subject:subj, l1:f.t1, l2:f.t2, l3:f.t3,
+    essay:[f.e1,f.e2,f.e3], hav:[f.h1,f.h2,f.h3] };
+  if(editId){ const e=S.entries.find(x=>x.id===editId); if(e){ Object.assign(e, data, {updated:now}); } }
+  else S.entries.push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), ...data, did3:false, solved:null, created:now });
+  if(persist()){ const n = streak(); toast(editId ? "고쳐서 저장했어요." : (n>1 ? `저장 완료! ${n}일째 연속이에요 🔥` : "저장 완료! 오늘의 세 줄, 잘했어요 ✨")); blank(); }
+});
+$("clear").addEventListener("click", blank);
+
+/* 백지 복습 타이머 */
+let left=300, tick=null;
+$("tmBtn").addEventListener("click", ()=>{
+  if(tick){ clearInterval(tick); tick=null; $("tmBtn").textContent="다시 시작"; return; }
+  if(left<=0) left=300;
+  $("tmBtn").textContent="멈추기";
+  tick=setInterval(()=>{ left--; $("tm").textContent=`${Math.floor(left/60)}:${pad(left%60)}`;
+    if(left<=0){ clearInterval(tick); tick=null; $("tmBtn").textContent="백지 복습 시작"; toast("5분 끝! 떠오르지 않은 것을 ②번 줄에 써 보세요."); } },1000);
+});
+
+/* 아직 목록 */
+function renderYet(){
+  const items = S.entries.filter(e=>e.l2).sort((a,b)=>b.date.localeCompare(a.date));
+  const done = items.filter(e=>e.solved).length;
+  const pct = items.length ? Math.round(done/items.length*100) : 0;
+  $("yetStat").innerHTML = items.length ? `<b>해결한 ‘아직’ ${done}개 / 전체 ${items.length}개</b><div class="meter"><i style="width:${pct}%"></i></div>` : "";
+  $("yetList").innerHTML = items.length ? items.map(e=>`<div class="yet ${e.solved?"done":""}">
+      <div><div class="note">${esc(nice(e.date))} · ${esc(e.subject)}${e.solved?` · ${esc(nice(e.solved))}에 해결`:""}</div><q>${esc(e.l2)}</q></div>
+      <button class="btn sm ${e.solved?"ghost":"c2"}" data-id="${esc(e.id)}">${e.solved?"되돌리기":"이제 알아요!"}</button></div>`).join("")
+    : `<div class="paper"><p>아직 ‘아직 모르는 것’이 없어요. 오늘 쓰기에서 ②번 줄을 채워 보세요.</p></div>`;
+}
+$("yetList").addEventListener("click", e=>{ const b=e.target.closest("button[data-id]"); if(!b) return;
+  const it=S.entries.find(x=>x.id===b.dataset.id); it.solved = it.solved ? null : today(); persist(); renderYet();
+  if(it.solved) toast("‘아직’이 ‘이제’가 됐어요! 뇌가 자랐어요 🌱"); });
+
+/* 기록 */
+function days(){ return [...new Set(S.entries.map(e=>e.date))].sort(); }
+function streak(){ const set=new Set(days()); let n=0; const d=new Date(); if(!set.has(ymd(d))) d.setDate(d.getDate()-1);
+  while(set.has(ymd(d))){ n++; d.setDate(d.getDate()-1); } return n; }
+function renderLog(){
+  const set=new Set(days()); $("sStreak").textContent=streak(); $("sDays").textContent=set.size; $("sAll").textContent=S.entries.length;
+  const end=new Date(); const start=new Date(end); start.setDate(end.getDate()-34); let cells="";
+  for(const d=new Date(start); d<=end; d.setDate(d.getDate()+1)){ const k=ymd(d);
+    cells+=`<span class="${set.has(k)?"on":""} ${k===today()?"today":""}" title="${k}">${d.getDate()}</span>`; }
+  $("cal").innerHTML=cells; renderList();
+}
+function renderList(){
+  const q=$("q").value.trim();
+  const rows=S.entries.filter(e=>!q || [e.subject,e.l1,e.l2,e.l3,...(e.essay||[]),...(e.hav||[])].join(" ").includes(q))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.created.localeCompare(a.created));
+  $("list").innerHTML = rows.length ? rows.map(e=>`<article class="entry">
+    <div class="m"><span><b>${esc(nice(e.date))}</b> · ${esc(e.subject)}</span>
+      <span><button class="btn sm ghost" data-ed="${esc(e.id)}">고치기</button> <button class="btn sm ghost" data-del="${esc(e.id)}">지우기</button></span></div>
+    <ol><li>${esc(e.l1)||"—"}</li><li>${esc(e.l2)||"—"}${e.solved?" ✅":""}</li><li>${esc(e.l3)||"—"}${e.did3?" ✔︎":""}</li></ol>
+    ${(e.essay||[]).join("")?`<p class="note">✍️ ${esc(e.essay.filter(Boolean).join(" "))}</p>`:""}
+    ${(e.hav||[]).join("")?`<p class="note">💬 ${esc(e.hav[0])} · 질문: ${esc(e.hav[1])} · 친구: ${esc(e.hav[2])}</p>`:""}
+  </article>`).join("") : `<div class="paper"><p>${q?"찾는 일기가 없어요.":"아직 쓴 일기가 없어요. 오늘 첫 세 줄을 써 볼까요?"}</p></div>`;
+}
+$("q").addEventListener("input", renderList);
+$("list").addEventListener("click", async e=>{
+  const ed=e.target.closest("[data-ed]"), del=e.target.closest("[data-del]");
+  if(ed){ const it=S.entries.find(x=>x.id===ed.dataset.ed); editId=it.id; fill(it); $("editing").hidden=false; $("editing").textContent=`${nice(it.date)} 일기를 고치는 중이에요.`; show("write"); window.scrollTo(0,0); }
+  if(del && await ask("이 일기를 지울까요? 지우면 되돌릴 수 없어요.")){ S.entries=S.entries.filter(x=>x.id!==del.dataset.del); persist(); renderLog(); toast("지웠어요."); }
+});
+
+/* 보내기·백업 */
+function weekText(){
+  const from=new Date(); from.setDate(from.getDate()-6); const k=ymd(from);
+  const p=S.profile; const rows=S.entries.filter(e=>e.date>=k).sort((a,b)=>a.date.localeCompare(b.date));
+  return `[세 줄 학습일기] ${p.cls||""} ${p.name||""}\n` + (rows.map(e=>`\n${nice(e.date)} ${e.subject}\n① ${e.l1}\n② ${e.l2}${e.solved?" (해결)":""}\n③ ${e.l3}${e.did3?" (실천)":""}`
+    + ((e.essay||[]).join("")?`\n✍️ ${e.essay.filter(Boolean).join(" ")}`:"")).join("\n") || "\n이번 주 일기가 없어요.");
+}
+$("copyText").addEventListener("click", async ()=>{ const t=weekText();
+  try{ await navigator.clipboard.writeText(t); toast("복사했어요! 메신저나 과제 게시판에 붙여 넣으세요."); }
+  catch(e){ $("q").value=""; toast("복사가 안 되는 화면이에요. 일기 목록을 직접 선택해 복사해 주세요."); } });
+$("backup").addEventListener("click", ()=>{
+  try{ const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}); const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=`세줄학습일기_백업_${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    toast("백업 파일을 저장했어요."); } catch(e){ toast("이 화면에서는 파일 저장이 막혀 있어요."); } });
+$("restore").addEventListener("change", async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
+    const ids=new Set(S.entries.map(x=>x.id)); d.entries.forEach(x=>{ if(!ids.has(x.id)) S.entries.push(x); });
+    S.dream={...d.dream,...S.dream}; S.profile={...d.profile,...S.profile}; persist(); renderLog(); toast(`불러왔어요! 일기 ${d.entries.length}개`); }
+  catch(err){ toast("백업 파일을 읽지 못했어요."); } e.target.value=""; });
+
+/* 나의 꿈 */
+function renderDream(){ $("d1").value=S.dream.d1||""; $("d2").value=S.dream.d2||""; $("d3").value=S.dream.d3||"";
+  $("p1").value=S.profile.cls||""; $("p2").value=S.profile.name||"";
+  $("who").textContent = S.dream.d1 ? `🧭 ${S.dream.d1}` : "꿈 → 목표 → 오늘의 세 줄"; }
+$("saveDream").addEventListener("click", ()=>{ S.dream={d1:$("d1").value.trim(),d2:$("d2").value.trim(),d3:$("d3").value.trim()};
+  S.profile={cls:$("p1").value.trim(),name:$("p2").value.trim()}; if(persist()){ renderDream(); toast("나의 꿈 카드를 저장했어요 💛"); } });
+
+/* 시작 */
+renderSubj(); $("date").value=today(); renderDream();
+try{ const d=JSON.parse(localStorage.getItem(KEY+"-draft")||"null");
+  if(d){ F.forEach(k=>$(k).value=d[k]||""); $("date").value=d.date||today(); subj=d.subj||subj; editId=d.editId||null; renderSubj(); } }catch(e){}
+yetHelp(); renderPromise();
+}
+</script>
+</body>
+</html>
