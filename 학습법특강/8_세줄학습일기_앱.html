@@ -69,6 +69,18 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .meter{height:14px;background:var(--rule);border-radius:99px;overflow:hidden;margin:6px 0 16px}.meter i{display:block;height:100%;background:var(--c2);border-radius:99px;transition:width .4s}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:light-dark(#fff,#141a2b);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+.helpBtn{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 14px;min-height:40px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.helpBtn:hover{background:rgba(255,255,255,.15)}
+.help{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:10;padding:12px;overflow-y:auto}.help.show{display:block}
+.help .box{background:var(--paper);border-radius:18px;max-width:640px;margin:0 auto;padding:20px clamp(16px,4vw,28px) 24px}
+.help .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--paper);padding:8px 0;z-index:1}
+.help h2{margin:0;font-size:22px}
+.help ol.steps{list-style:none;padding:0;margin:8px 0 0;counter-reset:st}
+.help ol.steps>li{counter-increment:st;position:relative;padding:12px 12px 12px 58px;border-radius:14px;margin-bottom:10px;background:var(--bg)}
+.help ol.steps>li::before{content:counter(st);position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--c2);color:#fff;font-weight:900;display:grid;place-items:center}
+.help ol.steps>li:nth-child(3n+1)::before{background:var(--c1)}.help ol.steps>li:nth-child(3n)::before{background:var(--c3)}
+.help h3{margin:4px 0 4px;font-size:17px}.help ul{margin:4px 0 6px;padding-left:20px}.help li li{margin:2px 0}
+.help .go{margin-top:4px}.help .tip{background:var(--c3s);border-radius:12px;padding:10px 14px;margin:10px 0}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:8;padding:16px}.dlg.show{display:grid}
 .dlg div{background:var(--paper);border-radius:16px;padding:20px;max-width:420px;width:100%}
 .mailbox{background:var(--c2s);border-radius:14px;padding:14px;margin:16px 0}.mailbox[hidden]{display:none}
@@ -83,7 +95,7 @@ h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
 <header>
   <div class="top">
     <h1>세 줄 학습일기 <span class="hand" style="font-size:.55em;font-weight:400">오늘 배운 것을 세 줄로</span></h1>
-    <div class="who" id="who"></div>
+    <div class="row" style="gap:10px;align-items:center"><div class="who" id="who"></div><button class="helpBtn" id="helpBtn" aria-haspopup="dialog">❓ 사용방법</button></div>
   </div>
   <nav role="tablist">
     <button role="tab" data-tab="write" aria-selected="true">오늘 쓰기</button>
@@ -178,6 +190,51 @@ h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
   </div>
 </section>
 </main>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="box">
+  <div class="hd"><h2 id="helpTitle">📖 세 줄 학습일기 사용방법</h2><button class="btn ghost sm" id="helpX" aria-label="사용방법 닫기">✕ 닫기</button></div>
+  <p class="note" style="margin:4px 0 0">하루 5분, 순서대로 따라 해 보세요. 각 단계의 <b>바로 가기</b>를 누르면 그 화면으로 이동해요.</p>
+  <ol class="steps">
+    <li><h3>처음 한 번만: 나를 소개해요</h3>
+      <ul><li><b>나의 꿈</b> 탭에서 <b>나의 꿈 · 2학년 목표 · 방학 약속</b>을 적어요. 바뀌어도 괜찮아요.</li>
+      <li><b>반/번호, 이름, 내 이메일</b>을 적어요. 선생님께도 보내려면 <b>선생님 메일</b>도 적어요.</li>
+      <li><b>저장하기</b>를 눌러요.</li></ul>
+      <button class="btn sm c2 go" data-go="dream">나의 꿈 바로 가기</button></li>
+    <li><h3>교과서를 덮고 떠올려요 (백지 복습)</h3>
+      <ul><li><b>오늘 쓰기</b> 탭에서 <b>백지 복습 시작</b>을 누르면 5분 타이머가 돌아가요.</li>
+      <li>오늘 배운 것을 보지 않고 떠올려 보세요. <b>떠오르지 않는 부분이 ‘아직 모르는 것’</b>이에요.</li></ul></li>
+    <li><h3>세 줄을 써요</h3>
+      <ul><li><b>과목</b>을 고르고 날짜를 확인해요.</li>
+      <li>① <b>오늘 배운 것</b>: 하나만, 선생님 말이 아니라 ‘내 말’로</li>
+      <li>② <b>아직 모르는 것</b>: “모르겠다” 대신 “<b>아직</b> 모르겠다”. 💡 <b>아직 붙이기</b> 버튼을 눌러도 돼요.</li>
+      <li>③ <b>내일 할 것</b>: ②를 해결할 작은 행동 하나 (예: 짝에게 물어보기)</li>
+      <li><b>저장하기</b>를 누르면 끝! 고칠 때는 <b>나의 기록</b>에서 <b>고치기</b>를 눌러요.</li></ul>
+      <button class="btn sm c1 go" data-go="write">오늘 쓰기 바로 가기</button></li>
+    <li><h3>내 메일로 보내요</h3>
+      <ul><li>저장하면 아래에 <b>📧 오늘 일기 메일로 보내기</b> 버튼이 나와요.</li>
+      <li>누르면 <b>메일 앱</b>이 열리고 받는 사람·제목·내용이 채워져요.</li>
+      <li>메일 앱에서 <b>‘보내기’를 꼭 눌러야</b> 전송돼요!</li>
+      <li>메일 앱이 없으면 <b>나의 기록 → 선생님께 보내기 · 백업 → 이번 주 일기 복사</b>로 복사해서 카톡이나 메일에 붙여 넣어요.</li></ul></li>
+    <li><h3>다음 날: 어제의 약속을 지켜요</h3>
+      <ul><li>오늘 쓰기 맨 위에 <b>어제 쓴 ‘내일 할 것’</b>이 나와요. 했다면 체크 ✅</li>
+      <li><b>아직 목록</b> 탭에서 해결한 것은 <b>이제 알아요!</b>를 눌러요. ‘아직’이 ‘이제’로 바뀌는 게 성장이에요.</li></ul>
+      <button class="btn sm go" data-go="yet">아직 목록 바로 가기</button></li>
+    <li><h3>한 걸음 더 (선택)</h3>
+      <ul><li><b>✍️ 한 문단 논술</b>: 주장 → 이유 → 예시 세 칸을 채우면 한 문단이 돼요.</li>
+      <li><b>💬 하브루타</b>: 읽은 책에서 “왜? 정말 그럴까?” 질문을 만들고 짝의 답을 적어요.</li></ul></li>
+    <li><h3>나의 성장을 확인해요</h3>
+      <ul><li><b>나의 기록</b> 탭에서 연속 기록, 최근 5주 달력, 지난 일기를 볼 수 있어요. 낱말로 찾을 수도 있어요.</li>
+      <li>주말에는 <b>이번 주 일기 보내기</b>로 한 주를 모아 보내요.</li></ul>
+      <button class="btn sm c2 go" data-go="log">나의 기록 바로 가기</button></li>
+  </ol>
+  <div class="tip"><b>📱 홈 화면에 앱처럼 추가하기</b>
+    <ul><li><b>아이폰(사파리)</b>: 아래 공유 버튼 <b>⬆︎</b> → <b>홈 화면에 추가</b></li>
+    <li><b>안드로이드(크롬·삼성 인터넷)</b>: 메뉴 <b>⋮</b> 또는 <b>≡</b> → <b>홈 화면에 추가</b></li></ul></div>
+  <div class="tip" style="background:var(--c1s)"><b>🔒 꼭 알아 두세요</b>
+    <ul><li>일기는 <b>이 휴대폰의 이 브라우저에만</b> 저장돼요. 다른 사람에게 보이지 않아요.</li>
+    <li>인터넷 기록을 지우거나 휴대폰을 바꾸면 사라질 수 있으니, <b>메일로 보내거나 백업 파일</b>을 저장해 두세요.</li></ul></div>
+  <p class="hand" style="font-size:19px;text-align:center;margin:14px 0 10px">“나는 <b style="color:var(--c2)">아직</b> 못해” → 꿈 → 목표 → 오늘의 세 줄!</p>
+  <div class="row" style="justify-content:center"><button class="btn c1" id="helpStart">알겠어요, 시작할게요!</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="dlg" id="dlg"><div><p id="dlgMsg"></p><div class="row"><button class="btn c1" id="dlgOk">지우기</button><button class="btn ghost" id="dlgNo">취소</button></div></div></div>
 
@@ -390,6 +447,18 @@ renderSubj(); $("date").value=today(); renderDream();
 try{ const d=JSON.parse(localStorage.getItem(KEY+"-draft")||"null");
   if(d){ F.forEach(k=>$(k).value=d[k]||""); $("date").value=d.date||today(); subj=d.subj||subj; editId=d.editId||null; renderSubj(); } }catch(e){}
 yetHelp(); renderPromise();
+
+/* 사용방법 */
+const HELPKEY = KEY + "-helpseen";
+let helpFrom = null;
+function openHelp(){ helpFrom = document.activeElement; $("help").classList.add("show"); document.body.style.overflow="hidden"; $("help").scrollTop=0; $("helpX").focus(); }
+function closeHelp(){ $("help").classList.remove("show"); document.body.style.overflow=""; try{ localStorage.setItem(HELPKEY,"1"); }catch(e){} if(helpFrom && helpFrom.focus) helpFrom.focus(); }
+$("helpBtn").addEventListener("click", openHelp);
+$("helpX").addEventListener("click", closeHelp);
+$("helpStart").addEventListener("click", ()=>{ closeHelp(); show(S.profile && S.profile.email ? "write" : "dream"); });
+$("help").addEventListener("click", e=>{ if(e.target.id==="help") closeHelp(); const g=e.target.closest("[data-go]"); if(g){ closeHelp(); show(g.dataset.go); window.scrollTo(0,0); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && $("help").classList.contains("show")) closeHelp(); });
+try{ if(!localStorage.getItem(HELPKEY) && !S.entries.length) openHelp(); }catch(e){}
 }
 </script>
 </body>
