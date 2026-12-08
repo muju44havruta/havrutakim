@@ -1,4 +1,4 @@
-"""특강 마무리 영상 「꿈을 향해, 오늘 바로 시작!」 1분 30초 (큰 자막 + 직접 작곡·합성한 경쾌한 배경음악).
+"""특강 마무리 영상 「꿈을 향해, 오늘 바로 시작!」 1분 (큰 자막 + 직접 작곡·합성한 경쾌한 배경음악).
 실행: python3 make_closing_video.py
 필요: Node.js용 Playwright+Chromium, ffmpeg, numpy, Noto Sans CJK KR, Noto Color Emoji
 강의를 마친 뒤 요점을 정리하며 보여 주는 영상이다. 배경음악은 numpy로 직접 만든 곡이라 저작권 걱정이 없다.
@@ -12,7 +12,9 @@ import numpy as np
 
 OUT_DIR = "마무리영상_이미지"
 os.makedirs(OUT_DIR, exist_ok=True)
-FINAL = "7_마무리영상_오늘바로시작_1분30초.mp4"
+FINAL = "7_마무리영상_오늘바로시작_1분.mp4"
+MUTE = "7_마무리영상_오늘바로시작_1분_무음.mp4"
+BAR_S = 4 * 60 / 124  # 음악 한 마디(124BPM) = 약 1.94초, 장면을 마디에 맞춰 넘긴다
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
@@ -38,35 +40,37 @@ def page(theme, inner):
     return f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body class='{theme}'>{inner}</body></html>"
 
 
-# (배경, 내용, 초) ─ 합계 90초
+# (배경, 내용, 마디 수) ─ 합계 31마디 = 정확히 60초
 SCENES = [
-    ("dark", "<div class='e'>✨</div><div class='m'>오늘 배운 것,<br><span class='y'>기억나나요?</span></div>", 6),
+    ("dark", "<div class='e'>✨</div><div class='m'>오늘 배운 것,<br><span class='y'>기억나나요?</span></div>", 2),
     ("light", "<div class='m'>이유가 <span class='c'>‘나’</span>에게 있으면</div>"
-              "<div class='l'>공부는 <span class='c'>길</span>이 된다</div>", 8),
+              "<div class='l'>공부는 <span class='c'>길</span>이 된다</div>", 3),
     ("dark", "<div class='e'>🧭</div><div class='m'>꿈은 <span class='y'>하고 싶은 일</span></div>"
-             "<div class='s'>정답이 아니라 나침반, 바뀌어도 괜찮아요</div>", 9),
+             "<div class='s'>정답이 아니라 나침반</div>", 3),
     ("dark", "<div class='road'><div class='step'>중1</div><div class='arr'>➜</div><div class='step'>중2</div>"
              "<div class='arr'>➜</div><div class='step'>중3</div><div class='arr'>➜</div>"
              "<div class='step' style='background:#F2B134'>고등학교</div></div><div class='gap'></div>"
-             "<div class='s'>꿈이 있어야 <span class='y'>과목도 고를 수 있어요</span></div>", 9),
+             "<div class='s'>꿈이 있어야 <span class='y'>과목도 고를 수 있어요</span></div>", 3),
     ("light", "<div class='box'><span class='c'>①</span> 오늘 배운 것</div>"
               "<div class='box'><span class='g'>②</span> 아직 모르는 것</div>"
-              "<div class='box'><span class='y'>③</span> 내일 할 일</div>", 9),
+              "<div class='box'><span class='y'>③</span> 내일 할 일</div>", 3),
     ("dark", "<div class='e'>📖 💬 ✍️</div><div class='l'><span class='y'>읽고</span> · <span class='g'>나누고</span>"
-             " · <span class='c'>쓰기</span></div>", 8),
+             " · <span class='c'>쓰기</span></div>", 2),
     ("light", "<div class='s d'>“나는 못해”가 아니라</div><div class='gap'></div>"
-              "<div class='l'>“나는 <span class='g'>아직</span> 못해”</div>", 7),
+              "<div class='l'>“나는 <span class='g'>아직</span> 못해”</div>", 2),
     ("mint", "<div class='e'>📝</div><div class='m'>계획은 <span class='y'>작게</span>,<br>실천은 <span class='y'>매일</span>!</div>"
-             "<div class='s'>꿈 카드에 쓴 약속, 꼭 지켜 봐요</div>", 9),
-    ("coral", "<div class='m'>내일 말고</div><div class='l'>오늘 밤,<br>바로 시작! 🚀</div>", 7),
+             "<div class='s'>꿈 카드에 쓴 약속, 꼭 지켜요</div>", 3),
+    ("coral", "<div class='m'>내일 말고</div><div class='l'>오늘 밤,<br>바로 시작! 🚀</div>", 2),
     ("dark", "<div class='e'>💪</div><div class='m'>실수해도 괜찮아요.</div>"
-             "<div class='m'><span class='y'>도전하는 사람</span>이 자랍니다!</div>", 8),
+             "<div class='m'><span class='y'>도전하는 사람</span>이 자랍니다!</div>", 3),
     ("dark", "<div class='e'>🌱 ➜ 🌳</div><div class='m'>나의 꿈을 이루기 위해</div>"
              "<div class='l y'>공부하자!</div><div class='gap'></div>"
-             "<div class='s'>원광여중 1학년, 여러분을 응원합니다 💛</div>", 10),
+             "<div class='s'>원광여중 1학년 여러분, 파이팅! 💛</div><div class='gap'></div>"
+             "<div class='s y' style='font-size:64px'>하브루타 원만이샘이 응원합니다.</div>", 5),
 ]
+SCENES = [(a, b, n * BAR_S) for a, b, n in SCENES]
 TOTAL = sum(d for _, _, d in SCENES)
-assert TOTAL == 90, TOTAL
+assert abs(TOTAL - 60) < 1e-6, TOTAL
 
 # ── 1) 장면 이미지 ──
 jobs, files = [], []
@@ -216,12 +220,18 @@ with wave.open(wav, "wb") as w:
 
 # ── 3) 영상 합치기 (장면마다 0.4초 페이드, 빠른 템포에 맞춤) ──
 inputs, filt = [], []
+FPS, cum, prev = 30, 0.0, 0
 for i, (f, d) in enumerate(files):
-    inputs += ["-loop", "1", "-t", str(d), "-i", f]
+    cum += d
+    frames = round(cum * FPS) - prev  # 마디 경계에 프레임을 정확히 맞춘다
+    prev += frames
+    d = frames / FPS
+    inputs += ["-framerate", str(FPS), "-loop", "1", "-t", f"{d:.4f}", "-i", f]
     filt.append(f"[{i}:v]scale=1920:1080,format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={d - 0.4}:d=0.4[v{i}]")
 filt.append("".join(f"[v{i}]" for i in range(len(files))) + f"concat=n={len(files)}:v=1:a=0[out]")
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-i", wav, "-filter_complex", ";".join(filt),
                 "-map", "[out]", "-map", f"{len(files)}:a", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", FINAL], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-t", "60", "-movflags", "+faststart", FINAL], check=True)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", FINAL, "-c:v", "copy", "-an", MUTE], check=True)
 os.remove(wav)
-print("done:", FINAL, len(files), "scenes,", TOTAL, "s")
+print("done:", FINAL, MUTE, len(files), "scenes,", round(TOTAL, 2), "s")
