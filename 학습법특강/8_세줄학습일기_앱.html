@@ -71,6 +71,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .toast.show{opacity:1}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:8;padding:16px}.dlg.show{display:grid}
 .dlg div{background:var(--paper);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.mailbox{background:var(--c2s);border-radius:14px;padding:14px;margin:16px 0}.mailbox[hidden]{display:none}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .hint{background:var(--c2s);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:15px}
 h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -120,6 +122,10 @@ h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
     </details>
     <div class="row" style="margin-top:16px"><button class="btn c1" id="save">저장하기</button><button class="btn ghost" id="clear">새로 쓰기</button></div>
     <p class="note" id="editing" hidden></p>
+    <div class="mailbox" id="afterSave" hidden>
+      <p style="margin:0 0 8px"><b>📧 방금 쓴 일기를 내 메일로 보낼까요?</b><br><span class="note" id="mailTo1"></span></p>
+      <div class="row"><a class="btn c2" id="mailToday" href="#">오늘 일기 메일로 보내기</a><button class="btn ghost" id="closeAfter">닫기</button></div>
+    </div>
   </div>
 </section>
 
@@ -140,6 +146,11 @@ h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
     <input id="q" type="search" placeholder="일기 찾기 (과목, 낱말)" style="flex:1">
   </div>
   <div id="list"></div>
+  <div class="mailbox">
+    <p style="margin:0 0 8px"><b>📧 내 메일로 보내기</b><br><span class="note" id="mailTo2"></span></p>
+    <div class="row"><a class="btn c2" id="mailWeek" href="#">이번 주 일기 보내기</a><a class="btn ghost" id="mailAll" href="#">전체 일기 보내기</a></div>
+    <p class="note" style="margin:8px 0 0">버튼을 누르면 메일 앱이 열리고 받는 사람·제목·내용이 채워져요. 메일 앱에서 <b>보내기</b>를 눌러야 전송돼요.</p>
+  </div>
   <details><summary>📤 선생님께 보내기 · 백업</summary>
     <p class="note">기록은 이 기기의 이 브라우저에만 저장돼요. 기기를 바꾸거나 기록을 지우기 전에 백업 파일을 저장해 두세요.</p>
     <div class="row"><button class="btn" id="copyText">이번 주 일기 복사</button><button class="btn ghost" id="backup">백업 파일 저장</button>
@@ -159,6 +170,9 @@ h2{font-size:clamp(22px,4vw,28px);margin:0 0 6px;line-height:1.2}
     <p class="note">선생님께 일기를 보낼 때 이름이 함께 들어가요. 이 기기에만 저장됩니다.</p>
     <div class="grid3"><label class="l" for="p1">반 / 번호</label><input id="p1" placeholder="1학년 ○반 ○번"></div>
     <div class="grid3"><label class="l" for="p2">이름</label><input id="p2" placeholder="이름"></div>
+    <div class="grid3"><label class="l" for="p3">내 이메일</label><input id="p3" type="email" inputmode="email" autocomplete="email" placeholder="일기를 받을 내 메일 주소"></div>
+    <div class="grid3"><label class="l" for="p4">선생님 메일</label><input id="p4" type="email" inputmode="email" placeholder="(선택) 함께 받을 선생님 메일"></div>
+    <p class="note" id="mailErr" style="color:var(--c1)" hidden></p>
     <button class="btn c2" id="saveDream" style="margin-top:8px">저장하기</button>
     <p class="hand" style="font-size:20px;margin:22px 0 0">“나는 못해”가 아니라 “나는 <b style="color:var(--c2)">아직</b> 못해”. 꿈 → 목표 → 오늘의 세 줄!</p>
   </div>
@@ -242,7 +256,7 @@ $("save").addEventListener("click", ()=>{
     essay:[f.e1,f.e2,f.e3], hav:[f.h1,f.h2,f.h3] };
   if(editId){ const e=S.entries.find(x=>x.id===editId); if(e){ Object.assign(e, data, {updated:now}); } }
   else S.entries.push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), ...data, did3:false, solved:null, created:now });
-  if(persist()){ const n = streak(); toast(editId ? "고쳐서 저장했어요." : (n>1 ? `저장 완료! ${n}일째 연속이에요 🔥` : "저장 완료! 오늘의 세 줄, 잘했어요 ✨")); blank(); }
+  if(persist()){ lastSavedDate=data.date; $("afterSave").hidden=false; const n = streak(); toast(editId ? "고쳐서 저장했어요." : (n>1 ? `저장 완료! ${n}일째 연속이에요 🔥` : "저장 완료! 오늘의 세 줄, 잘했어요 ✨")); blank(); }
 });
 $("clear").addEventListener("click", blank);
 
@@ -301,6 +315,41 @@ $("list").addEventListener("click", async e=>{
   if(del && await ask("이 일기를 지울까요? 지우면 되돌릴 수 없어요.")){ S.entries=S.entries.filter(x=>x.id!==del.dataset.del); persist(); renderLog(); toast("지웠어요."); }
 });
 
+/* 메일 보내기: 기기의 메일 앱(mailto)으로 받는 사람·제목·내용을 채운다 */
+const isMail = x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+const MAX_URL = 7000;  // 일부 메일 앱의 주소 길이 제한을 고려
+function entryText(e){
+  return `${nice(e.date)} ${e.subject}\n① 배운 것: ${e.l1||"-"}\n② 아직 모르는 것: ${e.l2||"-"}${e.solved?" (해결!)":""}\n③ 내일 할 것: ${e.l3||"-"}${e.did3?" (실천!)":""}`
+    + ((e.essay||[]).join("")?`\n✍️ 한 문단 논술: ${e.essay.filter(Boolean).join(" ")}`:"")
+    + ((e.hav||[]).join("")?`\n💬 하브루타: ${e.hav.filter(Boolean).join(" / ")}`:"");
+}
+function mailURL(kind){
+  const p=S.profile, who=[p.cls,p.name].filter(Boolean).join(" ");
+  let rows=[...S.entries].sort((a,b)=>a.date.localeCompare(b.date)), label="전체";
+  if(kind==="today"){ const d=lastSavedDate||today(); rows=rows.filter(e=>e.date===d); label=nice(d); }
+  if(kind==="week"){ const f=new Date(); f.setDate(f.getDate()-6); const k=ymd(f); rows=rows.filter(e=>e.date>=k); label="이번 주"; }
+  const subject=`[세 줄 학습일기] ${label}${who?` · ${who}`:""}`;
+  const head=`${who?who+"의 ":""}세 줄 학습일기 (${label}, ${rows.length}개)\n`;
+  const tail=`\n\n― 꿈 → 목표 → 오늘의 세 줄 ―${S.dream.d1?`\n나의 꿈: ${S.dream.d1}`:""}`;
+  let cut=0, url;
+  do{ const shown=rows.slice(cut);
+    const body=head+(cut?`(앞의 ${cut}개는 길어서 뺐어요. 전체는 앱의 '복사'를 쓰세요.)\n`:"")+(shown.map(entryText).join("\n\n")||"보낼 일기가 없어요.")+tail;
+    url=`mailto:${encodeURIComponent(p.email)}?`+(p.tmail?`cc=${encodeURIComponent(p.tmail)}&`:"")+`subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    cut++; } while(url.length>MAX_URL && cut<rows.length);
+  return {url, count: rows.length};
+}
+let lastSavedDate=null;
+function bindMail(id, kind){
+  $(id).addEventListener("click", e=>{
+    if(!S.profile.email){ e.preventDefault(); toast("먼저 ‘나의 꿈’ 탭에서 내 이메일을 저장해 주세요."); show("dream"); $("p3").focus(); return; }
+    const m=mailURL(kind);
+    if(!m.count){ e.preventDefault(); toast("보낼 일기가 없어요."); return; }
+    $(id).href=m.url; toast("메일 앱이 열리면 ‘보내기’를 눌러 주세요 📨");
+  });
+}
+bindMail("mailToday","today"); bindMail("mailWeek","week"); bindMail("mailAll","all");
+$("closeAfter").addEventListener("click", ()=>$("afterSave").hidden=true);
+
 /* 보내기·백업 */
 function weekText(){
   const from=new Date(); from.setDate(from.getDate()-6); const k=ymd(from);
@@ -325,10 +374,16 @@ $("restore").addEventListener("change", async e=>{ const f=e.target.files[0]; if
 
 /* 나의 꿈 */
 function renderDream(){ $("d1").value=S.dream.d1||""; $("d2").value=S.dream.d2||""; $("d3").value=S.dream.d3||"";
-  $("p1").value=S.profile.cls||""; $("p2").value=S.profile.name||"";
+  $("p1").value=S.profile.cls||""; $("p2").value=S.profile.name||""; $("p3").value=S.profile.email||""; $("p4").value=S.profile.tmail||"";
+  const to = S.profile.email ? `받는 사람: ${S.profile.email}${S.profile.tmail?` · 참조: ${S.profile.tmail}`:""}` : "아직 메일 주소가 없어요. ‘나의 꿈’ 탭에서 내 이메일을 저장해 주세요.";
+  $("mailTo1").textContent = to; $("mailTo2").textContent = to;
   $("who").textContent = S.dream.d1 ? `🧭 ${S.dream.d1}` : "꿈 → 목표 → 오늘의 세 줄"; }
-$("saveDream").addEventListener("click", ()=>{ S.dream={d1:$("d1").value.trim(),d2:$("d2").value.trim(),d3:$("d3").value.trim()};
-  S.profile={cls:$("p1").value.trim(),name:$("p2").value.trim()}; if(persist()){ renderDream(); toast("나의 꿈 카드를 저장했어요 💛"); } });
+$("saveDream").addEventListener("click", ()=>{
+  const email=$("p3").value.trim(), tmail=$("p4").value.trim(), bad=[email,tmail].filter(x=>x && !isMail(x));
+  if(bad.length){ $("mailErr").hidden=false; $("mailErr").textContent=`메일 주소를 다시 확인해 주세요: ${bad.join(", ")}`; return; }
+  $("mailErr").hidden=true;
+  S.dream={d1:$("d1").value.trim(),d2:$("d2").value.trim(),d3:$("d3").value.trim()};
+  S.profile={cls:$("p1").value.trim(),name:$("p2").value.trim(),email,tmail}; if(persist()){ renderDream(); toast("저장했어요 💛"); } });
 
 /* 시작 */
 renderSubj(); $("date").value=today(); renderDream();
