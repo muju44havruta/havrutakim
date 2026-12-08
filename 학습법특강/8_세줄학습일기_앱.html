@@ -312,6 +312,8 @@ $("copyText").addEventListener("click", async ()=>{ const t=weekText();
   try{ await navigator.clipboard.writeText(t); toast("복사했어요! 메신저나 과제 게시판에 붙여 넣으세요."); }
   catch(e){ $("q").value=""; toast("복사가 안 되는 화면이에요. 일기 목록을 직접 선택해 복사해 주세요."); } });
 $("backup").addEventListener("click", ()=>{
+  let framed=true; try{ framed = window.self !== window.top; }catch(e){}
+  if(framed){ toast("이 미리보기 화면에서는 파일 저장이 막혀 있어요. 앱 파일을 기기에 받아 열면 저장돼요."); return; }
   try{ const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}); const a=document.createElement("a");
     a.href=URL.createObjectURL(blob); a.download=`세줄학습일기_백업_${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
     toast("백업 파일을 저장했어요."); } catch(e){ toast("이 화면에서는 파일 저장이 막혀 있어요."); } });
